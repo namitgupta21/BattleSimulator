@@ -11,6 +11,10 @@ export const ClientEvents = {
   BATTLE_CANCEL_ACTION: "battle:cancel_action",
   BATTLE_SWITCH: "battle:switch",
   BATTLE_FORFEIT: "battle:forfeit",
+  SP_ROSTER_GET: "sp:roster_get",
+  SP_PREPARE: "sp:prepare",
+  SP_REROLL: "sp:reroll",
+  SP_START: "sp:start",
 } as const;
 
 export const ServerEvents = {
@@ -21,6 +25,8 @@ export const ServerEvents = {
   TURN_RESULT: "turn:result",
   BATTLE_END: "battle:end",
   ERROR: "error",
+  SP_ROSTER: "sp:roster",
+  SP_PREVIEW: "sp:preview",
 } as const;
 
 export type ClientEventMap = {
@@ -33,6 +39,10 @@ export type ClientEventMap = {
   [ClientEvents.BATTLE_CANCEL_ACTION]: z.infer<typeof schemas.BattleCancelActionSchema>;
   [ClientEvents.BATTLE_SWITCH]: z.infer<typeof schemas.BattleSwitchSchema>;
   [ClientEvents.BATTLE_FORFEIT]: z.infer<typeof schemas.BattleForfeitSchema>;
+  [ClientEvents.SP_ROSTER_GET]: z.infer<typeof schemas.SpRosterGetSchema>;
+  [ClientEvents.SP_PREPARE]: z.infer<typeof schemas.SpPrepareSchema>;
+  [ClientEvents.SP_REROLL]: z.infer<typeof schemas.SpRerollSchema>;
+  [ClientEvents.SP_START]: z.infer<typeof schemas.SpStartSchema>;
 };
 
 export type ServerEventMap = {
@@ -43,4 +53,6 @@ export type ServerEventMap = {
   [ServerEvents.TURN_RESULT]: z.infer<typeof schemas.TurnResultPayloadSchema>;
   [ServerEvents.BATTLE_END]: z.infer<typeof schemas.BattleEndPayloadSchema>;
   [ServerEvents.ERROR]: z.infer<typeof schemas.ProtocolErrorSchema>;
+  [ServerEvents.SP_ROSTER]: z.infer<typeof schemas.SpRosterPayloadSchema>;
+  [ServerEvents.SP_PREVIEW]: z.infer<typeof schemas.SpPreviewPayloadSchema>;
 };

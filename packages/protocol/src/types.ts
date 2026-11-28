@@ -92,6 +92,18 @@ export interface RoomConfig {
   teamSize: number;
   timerEnabled: boolean;
   turnDurationSeconds: number; // Fixed at 90
+  mode?: "pvp" | "pve";
+  opponentTrainerId?: string;
+}
+
+export interface TrainerSummary {
+  id: string;
+  name: string;
+  specialtyType: string;
+  tier: number;
+  difficultyLabel: string;
+  teamSize: number;
+  tagline: string;
 }
 
 export interface RoomPlayerInfo {

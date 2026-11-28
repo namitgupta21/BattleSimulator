@@ -6,6 +6,10 @@ import {
   BattleActionSchema,
   TurnPromptPayloadSchema,
   OpponentPublicPokemonSchema,
+  SpPrepareSchema,
+  SpStartSchema,
+  SpPreviewPayloadSchema,
+  RoomJoinedPayloadSchema,
   ErrorCode
 } from "../src/index.js";
 
@@ -109,5 +113,60 @@ describe("Protocol Validation Schemas", () => {
       revealedMoves: [],
     });
     assert.equal(overMaxHpPercent.success, false);
+  });
+
+  test("Single-player schemas validate inputs and strip client seed/team fields", () => {
+    const prep = SpPrepareSchema.safeParse({
+      opponentId: "brock",
+      timerEnabled: false,
+      seed: 999999,
+      team: [{ speciesId: "mewtwo" }],
+    });
+    assert.equal(prep.success, true);
+    if (prep.success) {
+      assert.equal("seed" in prep.data, false);
+      assert.equal("team" in prep.data, false);
+      assert.equal(prep.data.opponentId, "brock");
+      assert.equal(prep.data.timerEnabled, false);
+    }
+
+    const start = SpStartSchema.safeParse({
+      opponentId: "blue",
+      timerEnabled: true,
+      seed: 123,
+    });
+    assert.equal(start.success, true);
+    if (start.success) {
+      assert.equal("seed" in start.data, false);
+    }
+
+    const badStart = SpStartSchema.safeParse({ opponentId: "   ", timerEnabled: true });
+    assert.equal(badStart.success, false);
+
+    const preview = SpPreviewPayloadSchema.safeParse({
+      opponentId: "brock",
+      trainer: {
+        id: "brock",
+        name: "Brock",
+        specialtyType: "Rock",
+        tier: 1,
+        difficultyLabel: "GYM 1 • ROOKIE",
+        teamSize: 2,
+        tagline: "Stubborn defense",
+      },
+      timerEnabled: false,
+      team: [],
+      rerollsRemaining: 2,
+    });
+    assert.equal(preview.success, true);
+
+    const joinedPve = RoomJoinedPayloadSchema.safeParse({
+      roomCode: "PVE123",
+      playerSide: "p1",
+      sessionToken: "tok",
+      config: { teamSize: 2, timerEnabled: false, turnDurationSeconds: 90, mode: "pve", opponentTrainerId: "brock" },
+      mode: "pve",
+    });
+    assert.equal(joinedPve.success, true);
   });
 });

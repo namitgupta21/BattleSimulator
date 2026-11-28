@@ -39,11 +39,39 @@ export const BattleCancelActionSchema = z.object({}).optional();
 
 export const BattleForfeitSchema = z.object({}).optional();
 
+// Single-Player (PvE) Client -> Server Schemas (clients never send seeds or teams)
+export const SpRosterGetSchema = z.object({}).optional();
+
+export const SpPrepareSchema = z.object({
+  opponentId: z.string().trim().min(1, "Opponent trainer ID is required").max(40),
+  timerEnabled: z.boolean().default(true),
+  playerName: z.string().trim().min(1).max(30).optional(),
+});
+
+export const SpRerollSchema = z.object({}).optional();
+
+export const SpStartSchema = z.object({
+  opponentId: z.string().trim().min(1, "Opponent trainer ID is required").max(40),
+  timerEnabled: z.boolean().default(true),
+});
+
+export const TrainerSummarySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  specialtyType: z.string(),
+  tier: z.number().int(),
+  difficultyLabel: z.string(),
+  teamSize: z.number().int().min(1).max(6),
+  tagline: z.string(),
+});
+
 // Server -> Client Payloads
 export const RoomConfigSchema = z.object({
   teamSize: z.number().int().min(1).max(6),
   timerEnabled: z.boolean(),
   turnDurationSeconds: z.number().int().default(90),
+  mode: z.enum(["pvp", "pve"]).optional(),
+  opponentTrainerId: z.string().optional(),
 });
 
 export const RoomPlayerInfoSchema = z.object({
@@ -58,6 +86,8 @@ export const RoomJoinedPayloadSchema = z.object({
   playerSide: z.enum(["p1", "p2"]),
   sessionToken: z.string(),
   config: RoomConfigSchema,
+  mode: z.enum(["pvp", "pve"]).optional(),
+  trainer: TrainerSummarySchema.optional(),
 });
 
 export const RoomStatePayloadSchema = z.object({
@@ -170,6 +200,21 @@ export const ProtocolErrorSchema = z.object({
   message: z.string(),
 });
 
+export const SpRosterPayloadSchema = z.object({
+  trainers: z.array(TrainerSummarySchema),
+});
+
+export const SpPreviewPayloadSchema = z.object({
+  opponentId: z.string(),
+  trainer: TrainerSummarySchema,
+  timerEnabled: z.boolean(),
+  team: z.array(PlayerPokemonSchema),
+  rerollsRemaining: z.number().int().min(0).max(2),
+});
+
+export type BattleStartPayload = z.infer<typeof BattleStartPayloadSchema>;
 export type TurnPromptPayload = z.infer<typeof TurnPromptPayloadSchema>;
 export type TurnResultPayload = z.infer<typeof TurnResultPayloadSchema>;
 export type BattleEndPayload = z.infer<typeof BattleEndPayloadSchema>;
+export type SpRosterPayload = z.infer<typeof SpRosterPayloadSchema>;
+export type SpPreviewPayload = z.infer<typeof SpPreviewPayloadSchema>;
