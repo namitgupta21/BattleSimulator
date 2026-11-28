@@ -66,6 +66,89 @@ export interface BattleSession {
   getWinner(): PlayerSide | null;
 }
 
+export interface DamageEstimateCombatant {
+  speciesId: string;
+  level?: number;
+  status?: string;
+  statStages?: Partial<EnginePokemonMember["statStages"]>;
+}
+
+export interface DamageEstimateQuery {
+  attacker: DamageEstimateCombatant;
+  defender: DamageEstimateCombatant;
+  moveId: string;
+}
+
+export interface DamageEstimateResult {
+  minDamage: number;
+  maxDamage: number;
+  critMinDamage: number;
+  critMaxDamage: number;
+  expectedDamage: number;
+  critChance: number;
+  hitChance: number;
+  effectiveness: number;
+  isStab: boolean;
+  attackerEffectiveSpeed: number;
+  defenderEffectiveSpeed: number;
+  defenderMaxHp: number;
+  priority: number;
+  isDamaging: boolean;
+}
+
+export interface TeamMemberSpec {
+  speciesId: string;
+  level?: number;
+  moves: string[];
+}
+
+export interface CatalogSpecies {
+  id: string;
+  name: string;
+  types: string[];
+  baseStats: {
+    hp: number;
+    attack: number;
+    defense: number;
+    special: number;
+    speed: number;
+  };
+}
+
+export interface CatalogMoveEffect {
+  type:
+    | "Damage"
+    | "ApplyStatus"
+    | "ChangeStatStage"
+    | "HealFraction"
+    | "RecoilFraction"
+    | "SetDamageLevel"
+    | "SelfFaint";
+  value: number;
+  status: string;
+  chancePercent: number;
+  targetStat: string;
+  targetSelf: boolean;
+}
+
+export interface CatalogMove {
+  id: string;
+  name: string;
+  type: string;
+  category: "Physical" | "Special" | "Status";
+  power: number;
+  accuracy: number;
+  pp: number;
+  priority: number;
+  highCrit: boolean;
+  effects?: CatalogMoveEffect[];
+}
+
+export interface EngineDataCatalog {
+  species: CatalogSpecies[];
+  moves: CatalogMove[];
+}
+
 export interface EngineAdapter {
   loadData(dataDir?: string): boolean;
   generateTeam(seed: number, teamSize: number, level?: number): EngineTeamData;
@@ -74,12 +157,18 @@ export interface EngineAdapter {
     p1Team: EngineTeamData,
     p2Team: EngineTeamData
   ): BattleSession;
+  estimateDamage(query: DamageEstimateQuery): DamageEstimateResult;
+  buildTeam(specs: TeamMemberSpec[], activeIndex?: number): EngineTeamData;
+  getDataCatalog(): EngineDataCatalog;
 }
 
 interface NativeBinding {
   loadData(dir: string): boolean;
   generateTeam(seed: number, teamSize: number, level?: number): string;
   createBattle(seed: number, team1Json: string, team2Json: string): NativeBattleSessionWrap;
+  estimateDamage(queryJson: string): string;
+  buildTeam(teamSpecJson: string): string;
+  getCatalog(): string;
 }
 
 interface NativeBattleSessionWrap {
@@ -258,5 +347,25 @@ export class NativeEngineAdapter implements EngineAdapter {
       JSON.stringify(p2Team)
     );
     return new NativeBattleSession(nativeSession);
+  }
+
+  estimateDamage(query: DamageEstimateQuery): DamageEstimateResult {
+    const jsonStr = this.binding.estimateDamage(JSON.stringify(query));
+    return JSON.parse(jsonStr) as DamageEstimateResult;
+  }
+
+  buildTeam(specs: TeamMemberSpec[], activeIndex: number = 0): EngineTeamData {
+    const jsonStr = this.binding.buildTeam(
+      JSON.stringify({
+        activeIndex,
+        pokemon: specs,
+      })
+    );
+    return JSON.parse(jsonStr) as EngineTeamData;
+  }
+
+  getDataCatalog(): EngineDataCatalog {
+    const jsonStr = this.binding.getCatalog();
+    return JSON.parse(jsonStr) as EngineDataCatalog;
   }
 }
