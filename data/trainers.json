@@ -1,0 +1,409 @@
+{
+  "version": "1.0.0",
+  "trainers": [
+    {
+      "id": "brock",
+      "name": "Brock",
+      "specialtyType": "Rock",
+      "tier": 1,
+      "difficultyLabel": "GYM 1 • ROOKIE",
+      "tagline": "Rock-solid defense, stubbornly stays in fight.",
+      "teamSize": 2,
+      "team": [
+        { "speciesId": "geodude", "level": 50, "moves": ["rock-throw", "tackle", "defense-curl", "earthquake"] },
+        { "speciesId": "onix", "level": 50, "moves": ["rock-throw", "slam", "harden", "earthquake"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 28,
+        "mistakeRate": 0.35,
+        "switchTendency": 0.15,
+        "weights": {
+          "damage": 50,
+          "koBonus": 30,
+          "speedEdge": 4,
+          "typeMatchup": 4,
+          "statusValue": 8,
+          "statBoostValue": 20,
+          "healValue": 18,
+          "switchPenalty": 35
+        }
+      }
+    },
+    {
+      "id": "misty",
+      "name": "Misty",
+      "specialtyType": "Water",
+      "tier": 2,
+      "difficultyLabel": "GYM 2 • NOVICE",
+      "tagline": "Swift Water pressure with light Recover tactics.",
+      "teamSize": 2,
+      "team": [
+        { "speciesId": "staryu", "level": 50, "moves": ["water-gun", "tackle", "swift", "harden"] },
+        { "speciesId": "starmie", "level": 50, "moves": ["bubble-beam", "water-gun", "swift", "recover"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 25,
+        "mistakeRate": 0.32,
+        "switchTendency": 0.25,
+        "weights": {
+          "damage": 58,
+          "koBonus": 40,
+          "speedEdge": 8,
+          "typeMatchup": 8,
+          "statusValue": 14,
+          "statBoostValue": 14,
+          "healValue": 28,
+          "switchPenalty": 28
+        }
+      }
+    },
+    {
+      "id": "lt-surge",
+      "name": "Lt. Surge",
+      "specialtyType": "Electric",
+      "tier": 3,
+      "difficultyLabel": "GYM 3 • ADEPT",
+      "tagline": "Fast Electric aggression backed by Thunder Wave.",
+      "teamSize": 3,
+      "team": [
+        { "speciesId": "voltorb", "level": 50, "moves": ["thunderbolt", "swift", "screech", "self-destruct"] },
+        { "speciesId": "pikachu", "level": 50, "moves": ["thunderbolt", "quick-attack", "thunder-wave", "body-slam"] },
+        { "speciesId": "raichu", "level": 50, "moves": ["thunderbolt", "thunder-wave", "body-slam", "submission"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 9,
+        "mistakeRate": 0.1,
+        "switchTendency": 0.5,
+        "weights": {
+          "damage": 70,
+          "koBonus": 54,
+          "speedEdge": 14,
+          "typeMatchup": 10,
+          "statusValue": 24,
+          "statBoostValue": 12,
+          "healValue": 24,
+          "switchPenalty": 24
+        }
+      }
+    },
+    {
+      "id": "erika",
+      "name": "Erika",
+      "specialtyType": "Grass",
+      "tier": 4,
+      "difficultyLabel": "GYM 4 • TACTICAL",
+      "tagline": "Methodical status traps with Sleep Powder and drain.",
+      "teamSize": 3,
+      "team": [
+        { "speciesId": "victreebel", "level": 50, "moves": ["razor-leaf", "acid", "sleep-powder", "body-slam"] },
+        { "speciesId": "tangela", "level": 50, "moves": ["mega-drain", "stun-spore", "double-edge", "slam"] },
+        { "speciesId": "vileplume", "level": 50, "moves": ["mega-drain", "acid", "sleep-powder", "body-slam"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 5.5,
+        "mistakeRate": 0.06,
+        "switchTendency": 0.7,
+        "weights": {
+          "damage": 72,
+          "koBonus": 60,
+          "speedEdge": 10,
+          "typeMatchup": 12,
+          "statusValue": 38,
+          "statBoostValue": 16,
+          "healValue": 34,
+          "switchPenalty": 22
+        }
+      }
+    },
+    {
+      "id": "koga",
+      "name": "Koga",
+      "specialtyType": "Poison",
+      "tier": 5,
+      "difficultyLabel": "GYM 5 • VETERAN",
+      "tagline": "Status attrition, Toxic pressure, and coverage blasts.",
+      "teamSize": 4,
+      "team": [
+        { "speciesId": "tentacruel", "level": 50, "moves": ["surf", "ice-beam", "mega-drain", "acid"] },
+        { "speciesId": "venomoth", "level": 50, "moves": ["psychic", "stun-spore", "mega-drain", "toxic"] },
+        { "speciesId": "muk", "level": 50, "moves": ["sludge", "body-slam", "thunderbolt", "fire-blast"] },
+        { "speciesId": "weezing", "level": 50, "moves": ["sludge", "thunderbolt", "fire-blast", "explosion"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 7,
+        "mistakeRate": 0.11,
+        "switchTendency": 0.8,
+        "weights": {
+          "damage": 76,
+          "koBonus": 66,
+          "speedEdge": 12,
+          "typeMatchup": 14,
+          "statusValue": 40,
+          "statBoostValue": 16,
+          "healValue": 36,
+          "switchPenalty": 20
+        }
+      }
+    },
+    {
+      "id": "sabrina",
+      "name": "Sabrina",
+      "specialtyType": "Psychic",
+      "tier": 6,
+      "difficultyLabel": "GYM 6 • PSYCHIC",
+      "tagline": "Speed-first Psychic pressure with Recover & status.",
+      "teamSize": 4,
+      "team": [
+        { "speciesId": "kadabra", "level": 50, "moves": ["seismic-toss", "tri-attack", "recover", "flash"] },
+        { "speciesId": "mr-mime", "level": 50, "moves": ["tri-attack", "double-edge", "barrier", "thunder-wave"] },
+        { "speciesId": "venomoth", "level": 50, "moves": ["psychic", "sleep-powder", "stun-spore", "mega-drain"] },
+        { "speciesId": "alakazam", "level": 50, "moves": ["psychic", "thunder-wave", "recover", "seismic-toss"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 6,
+        "mistakeRate": 0.08,
+        "switchTendency": 0.8,
+        "weights": {
+          "damage": 78,
+          "koBonus": 68,
+          "speedEdge": 18,
+          "typeMatchup": 14,
+          "statusValue": 34,
+          "statBoostValue": 16,
+          "healValue": 42,
+          "switchPenalty": 20
+        }
+      }
+    },
+    {
+      "id": "blaine",
+      "name": "Blaine",
+      "specialtyType": "Fire",
+      "tier": 7,
+      "difficultyLabel": "GYM 7 • MASTER",
+      "tagline": "Blistering Fire blasts and high-speed physical finishers.",
+      "teamSize": 4,
+      "team": [
+        { "speciesId": "ninetales", "level": 50, "moves": ["flamethrower", "fire-blast", "body-slam", "quick-attack"] },
+        { "speciesId": "magmar", "level": 50, "moves": ["flamethrower", "fire-blast", "psychic", "body-slam"] },
+        { "speciesId": "rapidash", "level": 50, "moves": ["fire-blast", "body-slam", "double-edge", "swift"] },
+        { "speciesId": "arcanine", "level": 50, "moves": ["flamethrower", "fire-blast", "body-slam", "double-edge"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 1.5,
+        "mistakeRate": 0.02,
+        "switchTendency": 0.95,
+        "weights": {
+          "damage": 82,
+          "koBonus": 74,
+          "speedEdge": 16,
+          "typeMatchup": 16,
+          "statusValue": 30,
+          "statBoostValue": 15,
+          "healValue": 40,
+          "switchPenalty": 20
+        }
+      }
+    },
+    {
+      "id": "giovanni",
+      "name": "Giovanni",
+      "specialtyType": "Ground",
+      "tier": 8,
+      "difficultyLabel": "GYM 8 • BOSS",
+      "tagline": "Near-optimal Earthquake sweeps and ruthless coverage.",
+      "teamSize": 5,
+      "team": [
+        { "speciesId": "dugtrio", "level": 50, "moves": ["earthquake", "slash", "body-slam", "double-edge"] },
+        { "speciesId": "golem", "level": 50, "moves": ["earthquake", "body-slam", "double-edge", "explosion"] },
+        { "speciesId": "nidoqueen", "level": 50, "moves": ["earthquake", "blizzard", "thunderbolt", "body-slam"] },
+        { "speciesId": "nidoking", "level": 50, "moves": ["earthquake", "ice-beam", "thunderbolt", "submission"] },
+        { "speciesId": "rhydon", "level": 50, "moves": ["earthquake", "body-slam", "surf", "submission"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 0.5,
+        "mistakeRate": 0,
+        "switchTendency": 0.95,
+        "weights": {
+          "damage": 84,
+          "koBonus": 76,
+          "speedEdge": 15,
+          "typeMatchup": 15,
+          "statusValue": 32,
+          "statBoostValue": 16,
+          "healValue": 42,
+          "switchPenalty": 20
+        }
+      }
+    },
+    {
+      "id": "lorelei",
+      "name": "Lorelei",
+      "specialtyType": "Ice",
+      "tier": 9,
+      "difficultyLabel": "ELITE FOUR • I",
+      "tagline": "Disciplined Ice & Water coverage with calculated switches.",
+      "teamSize": 5,
+      "team": [
+        { "speciesId": "dewgong", "level": 50, "moves": ["ice-beam", "surf", "body-slam", "take-down"] },
+        { "speciesId": "cloyster", "level": 50, "moves": ["ice-beam", "surf", "tri-attack", "double-edge"] },
+        { "speciesId": "slowbro", "level": 50, "moves": ["psychic", "surf", "body-slam", "take-down"] },
+        { "speciesId": "jynx", "level": 50, "moves": ["ice-beam", "psychic", "mega-punch", "body-slam"] },
+        { "speciesId": "lapras", "level": 50, "moves": ["ice-beam", "thunderbolt", "surf", "body-slam"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 9,
+        "mistakeRate": 0.16,
+        "switchTendency": 0.85,
+        "weights": {
+          "damage": 84,
+          "koBonus": 78,
+          "speedEdge": 14,
+          "typeMatchup": 16,
+          "statusValue": 34,
+          "statBoostValue": 16,
+          "healValue": 42,
+          "switchPenalty": 20
+        }
+      }
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno",
+      "specialtyType": "Fighting",
+      "tier": 10,
+      "difficultyLabel": "ELITE FOUR • II",
+      "tagline": "Heavy Rock & Fighting brawlers with elemental punches.",
+      "teamSize": 5,
+      "team": [
+        { "speciesId": "poliwrath", "level": 50, "moves": ["blizzard", "surf", "hypnosis", "earthquake"] },
+        { "speciesId": "kangaskhan", "level": 50, "moves": ["body-slam", "earthquake", "blizzard", "thunderbolt"] },
+        { "speciesId": "snorlax", "level": 50, "moves": ["body-slam", "earthquake", "blizzard", "self-destruct"] },
+        { "speciesId": "rhydon", "level": 50, "moves": ["earthquake", "body-slam", "surf", "thunderbolt"] },
+        { "speciesId": "machamp", "level": 50, "moves": ["submission", "earthquake", "body-slam", "double-edge"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 0.4,
+        "mistakeRate": 0,
+        "switchTendency": 1.0,
+        "weights": {
+          "damage": 86,
+          "koBonus": 80,
+          "speedEdge": 14,
+          "typeMatchup": 15,
+          "statusValue": 32,
+          "statBoostValue": 15,
+          "healValue": 42,
+          "switchPenalty": 21
+        }
+      }
+    },
+    {
+      "id": "agatha",
+      "name": "Agatha",
+      "specialtyType": "Ghost",
+      "tier": 11,
+      "difficultyLabel": "ELITE FOUR • III",
+      "tagline": "Sleep, paralysis, Dream Eater & sneaky pivots.",
+      "teamSize": 5,
+      "team": [
+        { "speciesId": "haunter", "level": 50, "moves": ["hypnosis", "dream-eater", "psychic", "thunderbolt"] },
+        { "speciesId": "golbat", "level": 50, "moves": ["wing-attack", "double-edge", "toxic", "mega-drain"] },
+        { "speciesId": "arbok", "level": 50, "moves": ["earthquake", "glare", "body-slam", "acid"] },
+        { "speciesId": "hypno", "level": 50, "moves": ["psychic", "hypnosis", "thunder-wave", "seismic-toss"] },
+        { "speciesId": "gengar", "level": 50, "moves": ["hypnosis", "psychic", "thunderbolt", "explosion"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 2.5,
+        "mistakeRate": 0.04,
+        "switchTendency": 0.9,
+        "weights": {
+          "damage": 85,
+          "koBonus": 80,
+          "speedEdge": 16,
+          "typeMatchup": 15,
+          "statusValue": 38,
+          "statBoostValue": 15,
+          "healValue": 42,
+          "switchPenalty": 21
+        }
+      }
+    },
+    {
+      "id": "lance",
+      "name": "Lance",
+      "specialtyType": "Dragon",
+      "tier": 12,
+      "difficultyLabel": "ELITE FOUR • IV",
+      "tagline": "Towering stats, wide elemental coverage, zero mercy.",
+      "teamSize": 5,
+      "team": [
+        { "speciesId": "gyarados", "level": 50, "moves": ["surf", "thunderbolt", "blizzard", "body-slam"] },
+        { "speciesId": "dragonair", "level": 50, "moves": ["blizzard", "thunderbolt", "thunder-wave", "body-slam"] },
+        { "speciesId": "charizard", "level": 50, "moves": ["fire-blast", "earthquake", "body-slam", "slash"] },
+        { "speciesId": "aerodactyl", "level": 50, "moves": ["double-edge", "fire-blast", "wing-attack", "take-down"] },
+        { "speciesId": "dragonite", "level": 50, "moves": ["blizzard", "thunderbolt", "earthquake", "body-slam"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 1.5,
+        "mistakeRate": 0.03,
+        "switchTendency": 1.0,
+        "weights": {
+          "damage": 86,
+          "koBonus": 82,
+          "speedEdge": 15,
+          "typeMatchup": 15,
+          "statusValue": 32,
+          "statBoostValue": 15,
+          "healValue": 42,
+          "switchPenalty": 22
+        }
+      }
+    },
+    {
+      "id": "blue",
+      "name": "Blue",
+      "specialtyType": "Normal",
+      "tier": 13,
+      "difficultyLabel": "CHAMPION • RIVAL",
+      "tagline": "Six-member Championship squad with crisp optimal play.",
+      "teamSize": 6,
+      "team": [
+        { "speciesId": "pidgeot", "level": 50, "moves": ["double-edge", "wing-attack", "quick-attack", "take-down"] },
+        { "speciesId": "alakazam", "level": 50, "moves": ["psychic", "thunder-wave", "recover", "seismic-toss"] },
+        { "speciesId": "rhydon", "level": 50, "moves": ["earthquake", "body-slam", "thunderbolt", "submission"] },
+        { "speciesId": "exeggutor", "level": 50, "moves": ["psychic", "sleep-powder", "mega-drain", "explosion"] },
+        { "speciesId": "gyarados", "level": 50, "moves": ["surf", "blizzard", "thunderbolt", "body-slam"] },
+        { "speciesId": "charizard", "level": 50, "moves": ["fire-blast", "earthquake", "slash", "body-slam"] }
+      ],
+      "aiProfile": {
+        "baseType": "heuristic",
+        "temperature": 3.0,
+        "mistakeRate": 0.05,
+        "switchTendency": 1.0,
+        "weights": {
+          "damage": 86,
+          "koBonus": 82,
+          "speedEdge": 16,
+          "typeMatchup": 15,
+          "statusValue": 32,
+          "statBoostValue": 15,
+          "healValue": 42,
+          "switchPenalty": 22
+        }
+      }
+    }
+  ]
+}
