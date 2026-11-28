@@ -47,3 +47,13 @@ The pipeline restores the authentic Gen 1 base Special stat for all 151 Pokémon
 | #140 | Kabuto | **45** | 55 | 45 | Gen 1 Special unified |
 | #141 | Kabutops | **70** | 65 | 70 | Gen 1 Special unified |
 | #144 | Articuno | **125** | 95 | 125 | Gen 1 Special unified |
+
+---
+
+## Trainer Roster Deviations (`data/trainers.json`)
+
+Canonical Pokémon Red/Blue boss teams were used as the baseline and normalized to **Level 50** across all 13 trainers (`Brock` through `Blue`) to match the engine's fixed tournament level and generated player teams. Substitutions were made solely where canonical species/moves were outside Phase 1 Gen 1 engine mechanics (see `data/excluded_moves.json`):
+
+1. **Duplicate species rule & scaling**: `buildTeam` enforces distinct species per team. Duplicate cartridge slots (e.g., Bruno's two `Onix`, Agatha's two `Gengar`, Lance's two `Dragonair`) were replaced with distinct Gen 1 evolutions or archetype peers (`Poliwrath`/`Kangaskhan`/`Snorlax`/`Rhydon` heavyweight brawlers for Bruno, `Hypno` for Agatha, `Charizard` for Lance, `Tentacruel`/`Venomoth` for Koga).
+2. **Excluded volatile / multi-turn / trapping moves**: Moves such as `Bind`, `Wrap`, `Fire Spin`, `Fly`, `Dig`, `Hyper Beam`, `Focus Energy`, `Haze`, `Confuse Ray`, `Reflect`, `Light Screen`, `Super Fang`, `Roar`, and `Rock Slide` (excluded from move pool / species learnset in `data/pokemon.json`) were substituted with supported Gen 1 combat, status, or recovery moves from each Pokémon's Red/Blue learnset (for example, `Body Slam`, `Double-Edge`, `Earthquake`, `Submission`, `Seismic Toss`, `Thunder Wave`, `Sleep Powder`, `Recover`).
+3. **Progression tuning**: Early bosses (Brock, Misty, Lt. Surge, Erika) keep cartridge-inspired coverage and restrained movesets (`water-gun`/`bubble-beam` over `hydro-pump` on Misty), while Elite Four and Champion Blue carry competitive Gen 1 learnsets (`Blizzard`, `Thunderbolt`, `Psychic`, `Surf`, `Earthquake`) to sustain an escalating difficulty curve.
