@@ -15,6 +15,8 @@ WORKDIR /app
 COPY package*.json ./
 COPY packages/protocol/package.json ./packages/protocol/
 COPY packages/engine-binding/package.json ./packages/engine-binding/
+COPY packages/ai/package.json ./packages/ai/
+COPY tools/ai-arena/package.json ./tools/ai-arena/
 COPY apps/server/package.json ./apps/server/
 COPY apps/client/package.json ./apps/client/
 
@@ -42,6 +44,7 @@ RUN mkdir -p packages/engine-binding/build \
 # Build TypeScript workspaces in topological order
 RUN npm run build --workspace=@pokemon/protocol \
     && npm run build --workspace=@pokemon/engine-binding \
+    && npm run build --workspace=@pokemon/ai \
     && npm run build --workspace=@pokemon/server
 
 # Prune devDependencies to keep production image footprint minimal

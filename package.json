@@ -5,15 +5,17 @@
   "description": "Monorepo for Gen 1 Pokémon battle engine, protocol, binding, CLI, and multiplayer server",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "tools/ai-arena"
   ],
   "scripts": {
     "build:cpp": "cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release",
     "test:cpp": "ctest --test-dir build --output-on-failure",
-    "build": "npm run build --workspace=@pokemon/protocol && npm run build --workspace=@pokemon/engine-binding && npm run build --workspace=@pokemon/server && npm run build --workspace=@pokemon/client",
+    "build": "npm run build --workspace=@pokemon/protocol && npm run build --workspace=@pokemon/engine-binding && npm run build --workspace=@pokemon/ai && npm run build --workspace=@pokemon/server && npm run build --workspace=@pokemon/client",
     "start": "npm start --workspace=@pokemon/server",
     "dev:client": "npm run dev --workspace=@pokemon/client",
-    "test": "npm run test --workspace=@pokemon/protocol && npm run test --workspace=@pokemon/engine-binding && npm run test --workspace=@pokemon/server && npm run test --workspace=@pokemon/client",
+    "test": "npm run test --workspace=@pokemon/protocol && npm run test --workspace=@pokemon/engine-binding && npm run test --workspace=@pokemon/ai && npm run test --workspace=@pokemon/server && npm run test --workspace=@pokemon/client",
+    "arena:smoke": "npm run build --workspace=@pokemon/ai-arena && npm run smoke --workspace=@pokemon/ai-arena",
     "client": "node tools/client.mjs",
     "replay": "node tools/replay.mjs",
     "download:sprites": "node tools/download-sprites.mjs",
