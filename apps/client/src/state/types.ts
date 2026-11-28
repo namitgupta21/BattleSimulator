@@ -6,10 +6,19 @@ import type {
   RoomPlayerInfo,
   ServerEventMap,
   BattlePhase,
+  SpPreviewPayload,
+  TrainerSummary,
 } from "@pokemon/protocol";
 import type { ConnectionStatus } from "../connection/GameConnection.js";
 
-export type ScreenType = "home" | "create-join" | "lobby" | "battle" | "result";
+export type ScreenType =
+  | "home"
+  | "create-join"
+  | "lobby"
+  | "battle"
+  | "result"
+  | "sp-select"
+  | "sp-prebattle";
 
 export type LcdTheme = "classic" | "cyber";
 
@@ -71,6 +80,15 @@ export interface BattleViewState {
     scanlinesEnabled: boolean;
     errorMessage: string | null;
   };
+
+  singlePlayer: {
+    roster: TrainerSummary[];
+    selectedTrainerId: string | null;
+    preview: SpPreviewPayload | null;
+    activeTrainer: TrainerSummary | null;
+    timerEnabled: boolean;
+    rerollPending: boolean;
+  };
 }
 
 export type BattleAction =
@@ -78,7 +96,13 @@ export type BattleAction =
   | { type: "MARK_RECONNECTING" }
   | { type: "SET_PLAYER_NAME"; name: string }
   | { type: "SET_SCREEN"; screen: ScreenType }
-  | { type: "ROOM_JOINED"; payload: { roomCode: string; playerSide: "p1" | "p2"; sessionToken: string; config: RoomConfig } }
+  | { type: "ROOM_JOINED"; payload: { roomCode: string; playerSide: "p1" | "p2"; sessionToken: string; config: RoomConfig; mode?: "pvp" | "pve"; trainer?: TrainerSummary } }
+  | { type: "SP_ROSTER_RECEIVED"; payload: { trainers: TrainerSummary[] } }
+  | { type: "SELECT_SP_TRAINER"; trainerId: string }
+  | { type: "SET_SP_TIMER"; timerEnabled: boolean }
+  | { type: "SP_PREVIEW_RECEIVED"; payload: SpPreviewPayload }
+  | { type: "SP_REROLL_PENDING"; pending: boolean }
+  | { type: "SP_CLEAR_PREVIEW" }
   | { type: "ROOM_STATE"; payload: RoomStatePayload }
   | { type: "BATTLE_START"; payload: { seed: number; playerSide?: "p1" | "p2"; activeIndex?: number; team: PlayerPokemon[]; opponentPublic: OpponentPublicState } }
   | { type: "TURN_PROMPT"; payload: TurnPromptPayload }

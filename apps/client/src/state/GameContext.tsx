@@ -4,11 +4,13 @@ import type { GameConnection } from "../connection/GameConnection.js";
 import { SocketIoGameConnection } from "../connection/SocketIoGameConnection.js";
 import { battleReducer, initialBattleViewState } from "./battleReducer.js";
 import type { BattleAction, BattleViewState } from "./types.js";
+import { defaultProgressStore, type ProgressStore } from "./progressStore.js";
 
 interface GameContextValue {
   state: BattleViewState;
   dispatch: React.Dispatch<BattleAction>;
   connection: GameConnection;
+  progressStore: ProgressStore;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -51,10 +53,13 @@ export function safeRemoveSession(): void {
 export function GameProvider({
   children,
   connection: injectedConnection,
+  progressStore: injectedProgressStore,
 }: {
   children: React.ReactNode;
   connection?: GameConnection;
+  progressStore?: ProgressStore;
 }) {
+  const progressStore = injectedProgressStore ?? defaultProgressStore;
   const [state, dispatch] = useReducer(battleReducer, initialBattleViewState);
   const connectionRef = useRef<GameConnection | null>(null);
   if (!connectionRef.current) {
@@ -131,6 +136,14 @@ export function GameProvider({
       dispatch({ type: "BATTLE_END", payload });
     });
 
+    const unsubRoster = conn.on(ServerEvents.SP_ROSTER, (payload) => {
+      dispatch({ type: "SP_ROSTER_RECEIVED", payload });
+    });
+
+    const unsubPreview = conn.on(ServerEvents.SP_PREVIEW, (payload) => {
+      dispatch({ type: "SP_PREVIEW_RECEIVED", payload });
+    });
+
     const unsubError = conn.on(ServerEvents.ERROR, (payload) => {
       dispatch({ type: "ERROR_RECEIVED", payload });
       if (
@@ -156,12 +169,14 @@ export function GameProvider({
       unsubPrompt();
       unsubResult();
       unsubEnd();
+      unsubRoster();
+      unsubPreview();
       unsubError();
     };
   }, [conn]);
 
   return (
-    <GameContext.Provider value={{ state, dispatch, connection: conn }}>
+    <GameContext.Provider value={{ state, dispatch, connection: conn, progressStore }}>
       {children}
     </GameContext.Provider>
   );

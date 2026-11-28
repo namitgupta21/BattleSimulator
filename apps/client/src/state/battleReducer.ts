@@ -117,6 +117,15 @@ export const initialBattleViewState: BattleViewState = {
     scanlinesEnabled: true,
     errorMessage: null,
   },
+
+  singlePlayer: {
+    roster: [],
+    selectedTrainerId: null,
+    preview: null,
+    activeTrainer: null,
+    timerEnabled: true,
+    rerollPending: false,
+  },
 };
 
 export function formatEventText(event: BattleEventData, mySide: "p1" | "p2" | null): string {
@@ -205,12 +214,83 @@ export function battleReducer(state: BattleViewState, action: BattleAction): Bat
           sessionToken: action.payload.sessionToken,
           config: action.payload.config,
         },
+        singlePlayer: {
+          ...state.singlePlayer,
+          activeTrainer: action.payload.trainer ?? state.singlePlayer.activeTrainer,
+          preview: null,
+          rerollPending: false,
+        },
         ui: {
           ...state.ui,
           errorMessage: null,
         },
       };
     }
+
+    case "SP_ROSTER_RECEIVED":
+      return {
+        ...state,
+        singlePlayer: {
+          ...state.singlePlayer,
+          roster: action.payload.trainers,
+          selectedTrainerId:
+            state.singlePlayer.selectedTrainerId ?? action.payload.trainers[0]?.id ?? null,
+        },
+      };
+
+    case "SELECT_SP_TRAINER":
+      return {
+        ...state,
+        singlePlayer: {
+          ...state.singlePlayer,
+          selectedTrainerId: action.trainerId,
+          preview: null,
+          rerollPending: false,
+        },
+      };
+
+    case "SET_SP_TIMER":
+      return {
+        ...state,
+        singlePlayer: {
+          ...state.singlePlayer,
+          timerEnabled: action.timerEnabled,
+        },
+      };
+
+    case "SP_PREVIEW_RECEIVED":
+      return {
+        ...state,
+        singlePlayer: {
+          ...state.singlePlayer,
+          selectedTrainerId: action.payload.opponentId,
+          preview: action.payload,
+          rerollPending: false,
+        },
+        ui: {
+          ...state.ui,
+          errorMessage: null,
+        },
+      };
+
+    case "SP_REROLL_PENDING":
+      return {
+        ...state,
+        singlePlayer: {
+          ...state.singlePlayer,
+          rerollPending: action.pending,
+        },
+      };
+
+    case "SP_CLEAR_PREVIEW":
+      return {
+        ...state,
+        singlePlayer: {
+          ...state.singlePlayer,
+          preview: null,
+          rerollPending: false,
+        },
+      };
 
     case "ROOM_STATE": {
       const opp = action.payload.players.find((p: RoomPlayerInfo) => p.side !== state.room.playerSide);
@@ -618,6 +698,10 @@ export function battleReducer(state: BattleViewState, action: BattleAction): Bat
           isSubmitting: false,
           waitingForOpponent: false,
         },
+        singlePlayer: {
+          ...state.singlePlayer,
+          rerollPending: false,
+        },
         ui: {
           ...state.ui,
           errorMessage: action.payload.message,
@@ -658,6 +742,12 @@ export function battleReducer(state: BattleViewState, action: BattleAction): Bat
         playerName: state.playerName,
         connectionStatus: state.connectionStatus,
         ui: state.ui,
+        singlePlayer: {
+          ...initialBattleViewState.singlePlayer,
+          roster: state.singlePlayer.roster,
+          selectedTrainerId: state.singlePlayer.selectedTrainerId,
+          timerEnabled: state.singlePlayer.timerEnabled,
+        },
       };
 
     default:

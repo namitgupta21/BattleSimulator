@@ -7,6 +7,8 @@ import { CreateJoinScreen } from "./CreateJoinScreen.js";
 import { LobbyScreen } from "./LobbyScreen.js";
 import { BattleScreen } from "./BattleScreen.js";
 import { ResultScreen } from "./ResultScreen.js";
+import { TrainerSelectScreen } from "./TrainerSelectScreen.js";
+import { SinglePlayerPreBattleScreen } from "./SinglePlayerPreBattleScreen.js";
 import { useKeyboardControls } from "../navigation/useKeyboardControls.js";
 import { NavigationProvider, useNavigation } from "../navigation/NavigationContext.js";
 
@@ -35,6 +37,10 @@ const ScreenRouterInner: React.FC = () => {
         return <HomeScreen />;
       case "create-join":
         return <CreateJoinScreen />;
+      case "sp-select":
+        return <TrainerSelectScreen />;
+      case "sp-prebattle":
+        return <SinglePlayerPreBattleScreen />;
       case "lobby":
         return <LobbyScreen />;
       case "battle":

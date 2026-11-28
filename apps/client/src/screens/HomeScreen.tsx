@@ -3,7 +3,7 @@ import { useGame } from "../state/GameContext.js";
 import { useMenuNavigation } from "../navigation/useMenuNavigation.js";
 import { useRegisterNav } from "../navigation/NavigationContext.js";
 
-const DISABLED_MENU_INDICES = [1]; // Single Player is coming soon
+const DISABLED_MENU_INDICES: number[] = [];
 
 export const HomeScreen: React.FC = () => {
   const { state, dispatch } = useGame();
@@ -22,6 +22,8 @@ export const HomeScreen: React.FC = () => {
     onSelect: (idx) => {
       if (idx === 0) {
         dispatch({ type: "SET_SCREEN", screen: "create-join" });
+      } else if (idx === 1) {
+        dispatch({ type: "SET_SCREEN", screen: "sp-select" });
       }
     },
   });
@@ -81,14 +83,18 @@ export const HomeScreen: React.FC = () => {
             <span className="text-[8px] bg-emerald-500/30 px-1 py-0.5 rounded">ONLINE</span>
           </button>
 
-          {/* Single Player (Disabled / Coming Soon) */}
+          {/* Single Player (Gen 1 Kanto Challenge) */}
           <button
             type="button"
-            disabled
-            className="flex items-center justify-between px-3 py-2.5 rounded-lg border-2 border-slate-800 bg-slate-900/40 text-slate-500 font-bold text-[10px] cursor-not-allowed opacity-50"
+            onClick={() => dispatch({ type: "SET_SCREEN", screen: "sp-select" })}
+            className={`flex items-center justify-between px-3 py-2.5 rounded-lg border-2 text-left font-bold text-[10px] transition-all cursor-pointer ${
+              menu.selectedIndex === 1
+                ? "bg-emerald-600 text-white border-slate-950 ring-2 ring-emerald-400 shadow"
+                : "bg-slate-900/80 text-slate-200 border-slate-900 hover:bg-slate-800"
+            }`}
           >
-            <span>  SINGLE PLAYER</span>
-            <span className="text-[7px] bg-slate-800 px-1 py-0.5 rounded">SOON</span>
+            <span>{menu.selectedIndex === 1 ? "▶ SINGLE PLAYER" : "  SINGLE PLAYER"}</span>
+            <span className="text-[8px] bg-cyan-500/30 px-1 py-0.5 rounded">SOLO</span>
           </button>
         </div>
       </div>

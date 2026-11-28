@@ -27,7 +27,7 @@ export default defineConfig({
   webServer: [
     {
       command: "npm start --workspace=@pokemon/server",
-      env: { ...process.env, PORT: serverPort },
+      env: { ...process.env, PORT: serverPort, BOT_DELAY_MULTIPLIER: process.env.BOT_DELAY_MULTIPLIER || "0" },
       url: `http://127.0.0.1:${serverPort}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,
