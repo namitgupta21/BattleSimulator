@@ -10,6 +10,7 @@
     "test": "node --test dist/test/*.test.js"
   },
   "dependencies": {
+    "@pokemon/ai": "*",
     "@pokemon/engine-binding": "*",
     "@pokemon/protocol": "*",
     "express": "^4.19.2",

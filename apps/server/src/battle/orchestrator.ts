@@ -12,10 +12,19 @@ import type {
   EngineBattleState,
   EngineTeamData,
 } from "@pokemon/engine-binding";
+import type { AIDataCatalog } from "@pokemon/ai";
 import type { Clock, TimerHandle } from "../clock/clock.js";
 import { BattleSanitizer } from "./fog-of-war.js";
 import type { BattleLogStore, BattleRecord, TurnLogEntry } from "../store/battle-log-store.js";
 import type { Room } from "../room/room.js";
+
+export interface BattleOrchestratorOptions {
+  p1Team?: EngineTeamData;
+  p2Team?: EngineTeamData;
+  catalog?: AIDataCatalog | null;
+  pveInactivityTimeoutMs?: number;
+  onInactivityTimeout?: () => void;
+}
 
 export interface TurnPromptData {
   turnNumber: number;
@@ -79,9 +88,11 @@ export class BattleOrchestrator {
   private turnTimerHandle?: TimerHandle;
   private disconnectTimerHandleP1?: TimerHandle;
   private disconnectTimerHandleP2?: TimerHandle;
+  private inactivityTimerHandle?: TimerHandle;
 
   private turnLogs: TurnLogEntry[] = [];
   private isFinished: boolean = false;
+  private readonly pveInactivityTimeoutMs: number;
 
   constructor(
     private readonly room: Room,
@@ -89,15 +100,19 @@ export class BattleOrchestrator {
     private readonly clock: Clock,
     private readonly logStore: BattleLogStore,
     private readonly callbacks: BattleOrchestratorCallbacks,
-    injectedSeed?: number
+    injectedSeed?: number,
+    private readonly options?: BattleOrchestratorOptions
   ) {
     this.battleId = crypto.randomUUID();
     this.roomId = room.id;
     this.seed = injectedSeed ?? Math.floor(Math.random() * 1000000000);
+    this.pveInactivityTimeoutMs = options?.pveInactivityTimeoutMs ?? 30 * 60 * 1000;
 
-    // Generate balanced teams deterministically from seed
-    this.p1Team = this.adapter.generateTeam(this.seed, this.room.config.teamSize);
-    this.p2Team = this.adapter.generateTeam(this.seed + 1, this.room.config.teamSize);
+    // Generate balanced teams deterministically from seed or use prebuilt custom PvE teams
+    this.p1Team =
+      options?.p1Team ?? this.adapter.generateTeam(this.seed, this.room.config.teamSize);
+    this.p2Team =
+      options?.p2Team ?? this.adapter.generateTeam(this.seed + 1, this.room.config.teamSize);
 
     // Create pure engine session with disabled engine timer (enforced by adapter)
     this.session = this.adapter.createBattle(this.seed, this.p1Team, this.p2Team);
@@ -109,6 +124,7 @@ export class BattleOrchestrator {
     this.sendBattleStart("p1");
     this.sendBattleStart("p2");
 
+    this.resetInactivityTimer();
     this.startTurn();
   }
 
@@ -183,6 +199,13 @@ export class BattleOrchestrator {
     }
 
     this.pendingActions[side] = action;
+    if (!this.room.getPlayer(side)?.isBot) {
+      this.resetInactivityTimer();
+      // In PvE, move timer applies strictly to the human: pause countdown once human acts
+      if (this.room.kind === "pve") {
+        this.clearTurnTimer();
+      }
+    }
 
     // Resolve immediately when both actions have arrived
     if (this.pendingActions.p1 && this.pendingActions.p2) {
@@ -197,6 +220,9 @@ export class BattleOrchestrator {
     if (state.phase !== "ActionSelection") return false;
     if (this.pendingActions[side]) {
       delete this.pendingActions[side];
+      if (!this.room.getPlayer(side)?.isBot) {
+        this.resetInactivityTimer();
+      }
       return true;
     }
     return false;
@@ -224,6 +250,12 @@ export class BattleOrchestrator {
     }
 
     this.pendingSwitches[side] = action;
+    if (!this.room.getPlayer(side)?.isBot) {
+      this.resetInactivityTimer();
+      if (this.room.kind === "pve") {
+        this.clearTurnTimer();
+      }
+    }
 
     const readyP1 = !needsP1 || Boolean(this.pendingSwitches.p1);
     const readyP2 = !needsP2 || Boolean(this.pendingSwitches.p2);
@@ -282,6 +314,9 @@ export class BattleOrchestrator {
     }
 
     this.callbacks.onPlayerReconnected?.(side);
+    if (!player?.isBot) {
+      this.resetInactivityTimer();
+    }
 
     // Send authoritative current battle state to the reconnecting player
     this.sendBattleStart(side);
@@ -328,11 +363,13 @@ export class BattleOrchestrator {
     const oppRevealedMoves = side === "p1" ? this.revealedMovesP2 : this.revealedMovesP1;
     const oppSeenIndices = side === "p1" ? this.seenPokemonP2 : this.seenPokemonP1;
 
-    const yourTeam = ownTeamData.pokemon.map(BattleSanitizer.toPlayerPokemon);
+    const catalog = this.options?.catalog ?? undefined;
+    const yourTeam = ownTeamData.pokemon.map((p) => BattleSanitizer.toPlayerPokemon(p, catalog));
     const opponentPublic = BattleSanitizer.getOpponentPublicState(
       oppTeamData,
       oppRevealedMoves,
-      oppSeenIndices
+      oppSeenIndices,
+      catalog
     );
 
     this.callbacks.onBattleStart(side, {
@@ -358,7 +395,14 @@ export class BattleOrchestrator {
     this.pendingSwitches = {};
 
     const now = this.clock.now();
-    if (this.room.config.timerEnabled) {
+    const humanNeedsInput =
+      this.room.kind !== "pve" ||
+      state.phase === "ActionSelection" ||
+      state.phase === "ForcedSwitchBoth" ||
+      (state.phase === "ForcedSwitchP1" && !this.room.p1?.isBot) ||
+      (state.phase === "ForcedSwitchP2" && !this.room.p2?.isBot);
+
+    if (this.room.config.timerEnabled && humanNeedsInput) {
       const durationMs = this.room.config.turnDurationSeconds * 1000;
       this.turnDeadline = now + durationMs;
       this.turnTimerHandle = this.clock.setTimeout(() => {
@@ -462,6 +506,7 @@ export class BattleOrchestrator {
 
   private emitTurnResult(state: EngineBattleState, events: BattleEventData[]): void {
     this.recordSeenPokemon(state, events);
+    const catalog = this.options?.catalog ?? undefined;
     // Send sanitized turn:result to each player
     for (const side of ["p1", "p2"] as PlayerSide[]) {
       const ownTeamData = side === "p1" ? state.p1Team : state.p2Team;
@@ -469,11 +514,12 @@ export class BattleOrchestrator {
       const oppRevealedMoves = side === "p1" ? this.revealedMovesP2 : this.revealedMovesP1;
       const oppSeenIndices = side === "p1" ? this.seenPokemonP2 : this.seenPokemonP1;
 
-      const yourTeam = ownTeamData.pokemon.map(BattleSanitizer.toPlayerPokemon);
+      const yourTeam = ownTeamData.pokemon.map((p) => BattleSanitizer.toPlayerPokemon(p, catalog));
       const opponentPublic = BattleSanitizer.getOpponentPublicState(
         oppTeamData,
         oppRevealedMoves,
-        oppSeenIndices
+        oppSeenIndices,
+        catalog
       );
 
       this.callbacks.onTurnResult(side, {
@@ -494,20 +540,20 @@ export class BattleOrchestrator {
     let timedOutSide: PlayerSide | null = null;
 
     if (state.phase === "ActionSelection") {
-      if (!this.pendingActions.p1 && !this.pendingActions.p2) {
+      const p1TimedOut = !this.pendingActions.p1 && !this.room.p1?.isBot;
+      const p2TimedOut = !this.pendingActions.p2 && !this.room.p2?.isBot;
+      if (p1TimedOut) {
         timedOutSide = "p1";
-      } else if (!this.pendingActions.p1) {
-        timedOutSide = "p1";
-      } else if (!this.pendingActions.p2) {
+      } else if (p2TimedOut) {
         timedOutSide = "p2";
       }
     } else if (state.phase.startsWith("ForcedSwitch")) {
       const needsP1 = state.phase === "ForcedSwitchP1" || state.phase === "ForcedSwitchBoth";
       const needsP2 = state.phase === "ForcedSwitchP2" || state.phase === "ForcedSwitchBoth";
 
-      if (needsP1 && !this.pendingSwitches.p1) {
+      if (needsP1 && !this.pendingSwitches.p1 && !this.room.p1?.isBot) {
         timedOutSide = "p1";
-      } else if (needsP2 && !this.pendingSwitches.p2) {
+      } else if (needsP2 && !this.pendingSwitches.p2 && !this.room.p2?.isBot) {
         timedOutSide = "p2";
       }
     }
@@ -552,11 +598,29 @@ export class BattleOrchestrator {
     }
   }
 
+  private resetInactivityTimer(): void {
+    if (this.room.kind !== "pve" || this.isFinished || this.pveInactivityTimeoutMs <= 0) {
+      return;
+    }
+    if (this.inactivityTimerHandle) {
+      this.inactivityTimerHandle.cancel();
+    }
+    this.inactivityTimerHandle = this.clock.setTimeout(() => {
+      this.inactivityTimerHandle = undefined;
+      if (this.isFinished) return;
+      const humanSide: PlayerSide = this.room.p2?.isBot ? "p1" : "p2";
+      this.forfeitBattle(humanSide, "timeout");
+      this.options?.onInactivityTimeout?.();
+    }, this.pveInactivityTimeoutMs);
+  }
+
   private clearAllTimers(): void {
     this.clearTurnTimer();
     this.disconnectTimerHandleP1?.cancel();
     this.disconnectTimerHandleP1 = undefined;
     this.disconnectTimerHandleP2?.cancel();
     this.disconnectTimerHandleP2 = undefined;
+    this.inactivityTimerHandle?.cancel();
+    this.inactivityTimerHandle = undefined;
   }
 }

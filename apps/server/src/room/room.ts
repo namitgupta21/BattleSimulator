@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { PlayerSide, RoomConfig, RoomState } from "@pokemon/protocol";
+import type { PlayerSide, RoomConfig, RoomState, TrainerSummary } from "@pokemon/protocol";
 import { ErrorCode } from "@pokemon/protocol";
 
 export interface RoomPlayer {
@@ -10,22 +10,34 @@ export interface RoomPlayer {
   socketId: string;
   isConnected: boolean;
   isReady: boolean;
+  isBot?: boolean;
 }
 
 export class Room {
   readonly id: string;
   readonly config: RoomConfig;
+  readonly kind: "pvp" | "pve";
+  readonly trainerSummary?: TrainerSummary;
   private _state: RoomState = "WaitingForPlayers";
   p1?: RoomPlayer;
   p2?: RoomPlayer;
   createdAt: number;
 
-  constructor(id: string, config?: Partial<RoomConfig>) {
+  constructor(
+    id: string,
+    config?: Partial<RoomConfig>,
+    trainerSummary?: TrainerSummary
+  ) {
     this.id = id.toUpperCase();
+    this.kind = config?.mode ?? "pvp";
+    this.trainerSummary = trainerSummary;
     this.config = {
       teamSize: config?.teamSize ?? 3,
       timerEnabled: config?.timerEnabled ?? true,
       turnDurationSeconds: 90,
+      ...(this.kind === "pve"
+        ? { mode: "pve" as const, opponentTrainerId: config?.opponentTrainerId ?? trainerSummary?.id }
+        : {}),
     };
     this.createdAt = Date.now();
   }
@@ -72,6 +84,31 @@ export class Room {
     throw new Error(ErrorCode.ROOM_FULL);
   }
 
+  addBot(name: string, side: PlayerSide = "p2"): RoomPlayer {
+    const id = crypto.randomUUID();
+    const botPlayer: RoomPlayer = {
+      id,
+      name,
+      side,
+      sessionToken: `bot-token-${id}`,
+      socketId: `bot:${id}`,
+      isConnected: true,
+      isReady: true,
+      isBot: true,
+    };
+    if (side === "p1") {
+      if (this.p1) throw new Error(ErrorCode.ROOM_FULL);
+      this.p1 = botPlayer;
+    } else {
+      if (this.p2) throw new Error(ErrorCode.ROOM_FULL);
+      this.p2 = botPlayer;
+    }
+    if (this.p1?.isReady && this.p2?.isReady) {
+      this._state = "Ready";
+    }
+    return botPlayer;
+  }
+
   setPlayerReady(side: PlayerSide, isReady: boolean): void {
     const player = side === "p1" ? this.p1 : this.p2;
     if (!player) {
@@ -116,8 +153,8 @@ export class Room {
         this._state = "Abandoned";
       } else {
         this._state = "WaitingForPlayers";
-        if (this.p1) this.p1.isReady = false;
-        if (this.p2) this.p2.isReady = false;
+        if (this.p1 && !this.p1.isBot) this.p1.isReady = false;
+        if (this.p2 && !this.p2.isBot) this.p2.isReady = false;
       }
     }
     return removed;

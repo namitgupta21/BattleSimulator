@@ -153,7 +153,12 @@ jobs:
         run: npm run build
 
       - name: Run All JS/TS Tests
+        env:
+          CI_REQUIRE_LOOPBACK: "1"
         run: npm test
+
+      - name: Run Offline AI Arena Smoke Test
+        run: npm run arena:smoke
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
@@ -230,15 +235,31 @@ jobs:
 
       - name: Smoke-Test Built Server Container
         run: |
+          IMAGE_TAG="ghcr.io/${{ steps.repo_owner.outputs.owner }}/pokemon-battle-server:${{ github.sha }}"
+
+          # Confirm data/trainers.json is packaged inside the production image
+          docker run --rm --entrypoint sh "${IMAGE_TAG}" -c "test -f /app/data/trainers.json"
+
+          # Confirm server startup fails loudly on an invalid roster via TRAINER_ROSTER_PATH override
+          printf '{"version":"1.0.0","trainers":[]}\n' > /tmp/bad-trainers.json
+          if docker run --rm -e TRAINER_ROSTER_PATH=/tmp/bad-trainers.json -v /tmp/bad-trainers.json:/tmp/bad-trainers.json:ro "${IMAGE_TAG}"; then
+            echo "ERROR: Expected server to fail startup validation on invalid TRAINER_ROSTER_PATH"
+            exit 1
+          fi
+          rm -f /tmp/bad-trainers.json
+
           docker run -d --name smoke-server -p 3000:3000 \
             -e NODE_ENV=production \
             -e GIT_SHA=${{ github.sha }} \
-            ghcr.io/${{ steps.repo_owner.outputs.owner }}/pokemon-battle-server:${{ github.sha }}
+            "${IMAGE_TAG}"
 
           # Wait for container healthz to report commit SHA
           timeout 30s bash -c 'until curl -sf http://127.0.0.1:3000/healthz | grep -q "${{ github.sha }}"; do sleep 1; done'
 
-          # Run automated multi-client battle smoke test
+          # Confirm container logs show validated single-player trainers at startup
+          docker logs smoke-server | grep -q "Validated 13 single-player trainers"
+
+          # Run automated PvP + Single-Player battle smoke test
           SERVER_URL=http://127.0.0.1:3000 EXPECTED_SHA=${{ github.sha }} node tools/smoke-test.mjs
 
           # Teardown smoke test container

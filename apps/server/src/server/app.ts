@@ -9,7 +9,7 @@ import { InMemoryRoomStore } from "../store/room-store.js";
 import type { RoomStore } from "../store/room-store.js";
 import { InMemoryBattleLogStore } from "../store/battle-log-store.js";
 import type { BattleLogStore } from "../store/battle-log-store.js";
-import { SocketHandler } from "./socket-handler.js";
+import { SocketHandler, type SocketHandlerOptions } from "./socket-handler.js";
 
 export interface ServerInstanceOptions {
   adapter?: EngineAdapter;
@@ -17,6 +17,7 @@ export interface ServerInstanceOptions {
   roomStore?: RoomStore;
   logStore?: BattleLogStore;
   corsOrigin?: string | string[] | boolean;
+  singlePlayer?: SocketHandlerOptions;
 }
 
 const UUID_REGEX =
@@ -83,7 +84,14 @@ export function createServer(options: ServerInstanceOptions = {}) {
 
   adapter.loadData();
 
-  const socketHandler = new SocketHandler(io, roomStore, logStore, adapter, clock);
+  const socketHandler = new SocketHandler(
+    io,
+    roomStore,
+    logStore,
+    adapter,
+    clock,
+    options.singlePlayer
+  );
 
   io.on("connection", (socket) => {
     socketHandler.registerSocket(socket);

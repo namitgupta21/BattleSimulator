@@ -46,11 +46,12 @@ describe("Socket.IO End-to-End Battle Integration", () => {
         await Promise.all([connectClient(client1), connectClient(client2)]);
       } catch (err: any) {
         if (
-          err === "xhr poll error" ||
-          err?.message === "xhr poll error" ||
-          err?.code === "EACCES" ||
-          String(err?.description?.code) === "EACCES" ||
-          String(err?.description).includes("EACCES")
+          process.env.CI_REQUIRE_LOOPBACK !== "1" &&
+          (err === "xhr poll error" ||
+            err?.message === "xhr poll error" ||
+            err?.code === "EACCES" ||
+            String(err?.description?.code) === "EACCES" ||
+            String(err?.description).includes("EACCES"))
         ) {
           t.skip("Loopback socket connection restricted in sandboxed environment");
           return;

@@ -4,38 +4,54 @@ import type {
   PlayerPokemon,
   StatusEffect,
 } from "@pokemon/protocol";
+import type { AIDataCatalog } from "@pokemon/ai";
 import type { EnginePokemonMember, EngineTeamData } from "@pokemon/engine-binding";
 
 export class BattleSanitizer {
+  private static defaultCatalog: AIDataCatalog | null = null;
+
+  static setDefaultCatalog(catalog: AIDataCatalog | null): void {
+    BattleSanitizer.defaultCatalog = catalog;
+  }
+
   /**
    * Sanitizes the full engine Pokémon member into a private PlayerPokemon object
-   * for the player who owns it.
+   * for the player who owns it, populating public species/move metadata.
    */
-  static toPlayerPokemon(member: EnginePokemonMember): PlayerPokemon {
+  static toPlayerPokemon(
+    member: EnginePokemonMember,
+    catalog: AIDataCatalog | null = BattleSanitizer.defaultCatalog
+  ): PlayerPokemon {
+    const spMeta = catalog?.getSpecies(member.speciesId);
+
     return {
       speciesId: member.speciesId,
       name: member.name,
       level: member.level,
-      types: [],
+      types: spMeta ? [...spMeta.types] : [],
       currentHp: member.currentHp,
       maxHp: member.maxHp,
       status: member.status as StatusEffect,
       statStages: { ...member.statStages },
-      moves: member.moves.map((m) => ({
-        id: m.id,
-        name: m.id,
-        type: "",
-        currentPp: m.currentPp,
-        maxPp: m.maxPp,
-        basePower: 0,
-        accuracy: 100,
-      })),
+      moves: member.moves.map((m) => {
+        const mvMeta = catalog?.getMove(m.id);
+        return {
+          id: m.id,
+          name: mvMeta?.name ?? m.id,
+          type: mvMeta?.type ?? "",
+          currentPp: m.currentPp,
+          maxPp: m.maxPp,
+          basePower: mvMeta?.power ?? 0,
+          accuracy: mvMeta?.accuracy ?? 100,
+        };
+      }),
     };
   }
 
   private static toOpponentPublicPokemon(
     member: EnginePokemonMember,
-    revealedMoves: Set<string> | Map<string, Set<string>>
+    revealedMoves: Set<string> | Map<string, Set<string>>,
+    catalog: AIDataCatalog | null = BattleSanitizer.defaultCatalog
   ): OpponentPublicPokemon {
     const hpPercent = Math.max(
       0,
@@ -50,11 +66,13 @@ export class BattleSanitizer {
       movesList = Array.from(revealedMoves);
     }
 
+    const spMeta = catalog?.getSpecies(member.speciesId);
+
     return {
       speciesId: member.speciesId,
       name: member.name,
       level: member.level,
-      types: [],
+      types: spMeta ? [...spMeta.types] : [],
       hpPercent,
       status: member.status as StatusEffect,
       statStages: { ...member.statStages },
@@ -69,7 +87,8 @@ export class BattleSanitizer {
   static getOpponentPublicState(
     team: EngineTeamData,
     revealedMoves: Set<string> | Map<string, Set<string>>,
-    seenIndices?: ReadonlySet<number>
+    seenIndices?: ReadonlySet<number>,
+    catalog: AIDataCatalog | null = BattleSanitizer.defaultCatalog
   ): OpponentPublicState {
     const totalTeamSize = team.pokemon.length;
     const aliveCount = team.pokemon.filter((p) => p.currentHp > 0).length;
@@ -77,7 +96,7 @@ export class BattleSanitizer {
 
     const activeMember = team.pokemon[team.activeIndex];
     const active: OpponentPublicPokemon | null = activeMember
-      ? BattleSanitizer.toOpponentPublicPokemon(activeMember, revealedMoves)
+      ? BattleSanitizer.toOpponentPublicPokemon(activeMember, revealedMoves, catalog)
       : null;
 
     let revealedBench: OpponentPublicPokemon[] | undefined;
@@ -85,7 +104,9 @@ export class BattleSanitizer {
       revealedBench = [];
       team.pokemon.forEach((member, idx) => {
         if (idx !== team.activeIndex && seenIndices.has(idx)) {
-          revealedBench!.push(BattleSanitizer.toOpponentPublicPokemon(member, revealedMoves));
+          revealedBench!.push(
+            BattleSanitizer.toOpponentPublicPokemon(member, revealedMoves, catalog)
+          );
         }
       });
     }

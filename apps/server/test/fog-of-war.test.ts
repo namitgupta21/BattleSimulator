@@ -1,7 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { BattleSanitizer } from "../src/battle/fog-of-war.js";
-import type { EngineTeamData } from "@pokemon/engine-binding";
+import { NativeEngineAdapter, type EngineTeamData } from "@pokemon/engine-binding";
+import { AIDataCatalog } from "@pokemon/ai";
 
 describe("Hidden Information & Fog of War", () => {
   const sampleEngineTeam: EngineTeamData = {
@@ -102,5 +103,29 @@ describe("Hidden Information & Fog of War", () => {
 
     const serialized = JSON.stringify(opponentView);
     assert.strictEqual(serialized.includes("snorlax"), false, "Unseen bench pokemon 'snorlax' must remain hidden");
+  });
+
+  it("populates public species types and own move metadata when catalog is supplied without leaking hidden fields", () => {
+    const adapter = new NativeEngineAdapter();
+    adapter.loadData();
+    const catalog = new AIDataCatalog(adapter.getDataCatalog());
+
+    const playerMon = BattleSanitizer.toPlayerPokemon(sampleEngineTeam.pokemon[0], catalog);
+    assert.deepStrictEqual(playerMon.types, ["Fire", "Flying"]);
+    assert.strictEqual(playerMon.moves[0].id, "flamethrower");
+    assert.strictEqual(playerMon.moves[0].name, "Flamethrower");
+    assert.strictEqual(playerMon.moves[0].type, "Fire");
+    assert.strictEqual(playerMon.moves[0].basePower, 95);
+
+    const oppView = BattleSanitizer.getOpponentPublicState(
+      sampleEngineTeam,
+      new Set(["flamethrower"]),
+      new Set([0]),
+      catalog
+    );
+    assert.deepStrictEqual(oppView.active?.types, ["Fire", "Flying"]);
+    assert.deepStrictEqual(oppView.active?.revealedMoves, ["flamethrower"]);
+    assert.strictEqual((oppView.active as any).moves, undefined);
+    assert.strictEqual(JSON.stringify(oppView).includes("earthquake"), false);
   });
 });
