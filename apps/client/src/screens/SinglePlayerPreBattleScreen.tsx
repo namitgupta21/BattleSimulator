@@ -45,10 +45,7 @@ export const SinglePlayerPreBattleScreen: React.FC = () => {
   const menu = useMenuNavigation({
     itemCount: 3, // 0: Start Battle, 1: Reroll Team, 2: Toggle Timer
     columns: 1,
-    disabledIndices: [
-      ...(canStart ? [] : [0]),
-      ...(canReroll ? [] : [1]),
-    ],
+    disabledIndices: canReroll ? [] : [1],
     onSelect: (idx) => {
       if (idx === 0) handleStartBattle();
       else if (idx === 1) handleReroll();
@@ -56,8 +53,8 @@ export const SinglePlayerPreBattleScreen: React.FC = () => {
     },
   });
 
-  // Ensure initial focus lands on START BATTLE (0) as soon as sp:preview finishes loading
-  const prevCanStartRef = useRef(false);
+  // Reset cursor cleanly back to START BATTLE if focus lands elsewhere before preview completes
+  const prevCanStartRef = useRef(canStart);
   useEffect(() => {
     if (!prevCanStartRef.current && canStart) {
       menu.setSelectedIndex(0);
