@@ -141,7 +141,7 @@ async function runSinglePlayerSmokeTest() {
 
     sp.on("connect", () => {
       console.log("[Smoke Test] PvE client connected, fetching trainer roster...");
-      sp.emit("sp:roster:get", {});
+      sp.emit("sp:roster_get", {});
     });
 
     sp.on("sp:roster", (rosterPayload) => {
