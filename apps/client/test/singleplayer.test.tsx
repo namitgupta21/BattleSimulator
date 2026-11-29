@@ -176,6 +176,16 @@ describe("ProgressStore & Single-Player Pokédex Screens", () => {
     expect(screen.getByText("YOUR GENERATED TEAM (2)")).toBeInTheDocument();
     expect(screen.getByText("REROLLS LEFT: 2/2")).toBeInTheDocument();
 
+    // Pressing Enter right after preview arrives must focus & trigger START BATTLE (not timer toggle)
+    conn.emitted = [];
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "Enter" });
+    });
+    expect(conn.emitted).toContainEqual({
+      event: ClientEvents.SP_START,
+      data: { opponentId: "brock", timerEnabled: true },
+    });
+
     // Reroll twice, then button disables at 0/2
     conn.emitted = [];
     fireEvent.click(screen.getByRole("button", { name: /REROLL TEAM/i }));

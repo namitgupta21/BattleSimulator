@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { ClientEvents } from "@pokemon/protocol";
 import { useGame } from "../state/GameContext.js";
 import { useMenuNavigation } from "../navigation/useMenuNavigation.js";
@@ -55,6 +55,15 @@ export const SinglePlayerPreBattleScreen: React.FC = () => {
       else if (idx === 2) handleToggleTimer();
     },
   });
+
+  // Ensure initial focus lands on START BATTLE (0) as soon as sp:preview finishes loading
+  const prevCanStartRef = useRef(false);
+  useEffect(() => {
+    if (!prevCanStartRef.current && canStart) {
+      menu.setSelectedIndex(0);
+    }
+    prevCanStartRef.current = canStart;
+  }, [canStart, menu.setSelectedIndex]);
 
   useRegisterNav(
     {

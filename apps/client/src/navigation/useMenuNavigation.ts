@@ -38,8 +38,17 @@ export function useMenuNavigation({
   useEffect(() => {
     if (itemCount > 0 && selectedIndex >= itemCount) {
       setSelectedIndex(itemCount - 1);
+      return;
     }
-  }, [itemCount, selectedIndex]);
+    if (disabledIndices.includes(selectedIndex)) {
+      for (let i = 0; i < itemCount; i++) {
+        if (!disabledIndices.includes(i)) {
+          setSelectedIndex(i);
+          return;
+        }
+      }
+    }
+  }, [itemCount, selectedIndex, disabledIndices]);
 
   const isIndexDisabled = useCallback(
     (idx: number) => disabledRef.current.includes(idx),

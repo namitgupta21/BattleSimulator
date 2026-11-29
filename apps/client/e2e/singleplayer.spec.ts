@@ -31,26 +31,34 @@ test.describe("Single-Player Pokédex Campaign E2E", () => {
       await expect(page.getByText(/TURN 1/i)).toBeVisible({ timeout: 10000 });
 
       // Play turns via Enter (advance dialogue & select moves/switches) until Result screen
-      for (let step = 0; step < 80; step++) {
+      for (let step = 0; step < 200; step++) {
         const isResult = await page.getByText(/VICTORY!|DEFEAT!|DRAW MATCH!/i).isVisible();
         if (isResult) break;
 
-        const diag = page.locator("div[role='region']");
-        if (await diag.isVisible()) {
-          const skipBtn = page.getByRole("button", { name: /Skip remaining turn dialogue/i });
-          if (await skipBtn.isVisible()) {
-            await skipBtn.click();
-          } else {
-            await page.keyboard.press("Enter");
-          }
-        } else {
-          const switchMenu = page.getByTestId("switch-menu");
-          if (await switchMenu.isVisible()) {
-            await page.keyboard.press("Enter");
-          } else {
-            const firstMove = page.locator("button[aria-label*='Move 1']").first();
-            if (await firstMove.isVisible()) {
+        const isWaiting = await page.getByText(/Waiting for opponent/i).isVisible();
+        if (!isWaiting) {
+          const diag = page.locator("div[role='region']");
+          if (await diag.isVisible()) {
+            const skipBtn = page.getByRole("button", { name: /Skip remaining turn dialogue/i });
+            if (await skipBtn.isVisible()) {
+              await skipBtn.click();
+            } else {
               await page.keyboard.press("Enter");
+            }
+          } else {
+            const switchMenu = page.getByTestId("switch-menu");
+            if (await switchMenu.isVisible()) {
+              await page.keyboard.press("Enter");
+            } else {
+              const firstMove = page.locator("button[aria-label*='Move 1']").first();
+              if (await firstMove.isVisible() && (await firstMove.isEnabled())) {
+                await page.keyboard.press("Enter");
+              } else {
+                const anyEnabledMove = page.locator("button[aria-label*='Move ']:not([disabled])").first();
+                if (await anyEnabledMove.isVisible()) {
+                  await anyEnabledMove.click();
+                }
+              }
             }
           }
         }
