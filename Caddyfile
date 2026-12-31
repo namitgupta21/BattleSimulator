@@ -19,7 +19,7 @@
     header @assets Cache-Control "public, max-age=31536000, immutable"
 
     # Cache Policy for index.html (SPA entry point must always revalidate)
-    @html path / /index.html
+    @html path / /index.html /play
     header @html Cache-Control "no-cache, no-store, must-revalidate"
 
     # Public Healthcheck endpoint (route ONLY /healthz, NOT internal /health)
