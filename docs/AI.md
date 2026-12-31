@@ -18,7 +18,7 @@ This document covers the design, constraints, and usage of the **Gen 1 AI stack*
 3. **Hexagonal Bot Seats & Deterministic Replays**:
    - `BattleOrchestrator` communicates with both human sockets (`SocketParticipant`) and bots (`BotParticipant`) exclusively through `BattleParticipantPort`.
    - Single-player rooms use `Room.kind = "pve"`: auto-ready bot seat, configurable human turn move timer (`timerEnabled`, bot never subject to human move timer), deterministic bot RNG (`createSeededRng(battleSeed, trainer.id)`), and configurable thinking delay (`600–1500 ms` scaled by `BOT_DELAY_MULTIPLIER`, set to `0` in automated tests).
-   - Resource safety: concurrent PvE battles are capped (default `20` via `MAX_CONCURRENT_PVE`), each bot decision has a `50 ms` wall-clock compute budget wrapped by `FallbackAI`, per-socket `sp:*` requests are rate-limited, and PvE rooms enforce a **30-minute inactivity timeout** (`PVE_INACTIVITY_TIMEOUT_MS`) even when the turn timer is disabled.
+   - Resource safety: concurrent PvE battles are capped (default `20` via `MAX_CONCURRENT_PVE_BATTLES`), each bot decision has a `50 ms` wall-clock compute budget wrapped by `FallbackAI`, per-socket `sp:*` requests are rate-limited, and PvE rooms enforce a **30-minute inactivity timeout** (`PVE_INACTIVITY_TIMEOUT_MS`) even when the turn timer is disabled.
 
 ---
 
@@ -83,5 +83,5 @@ JSONL header records include `schemaVersion`, `featureSchemaVersion`, `featureNa
   - Tiers 5–8 (`Koga`–`Giovanni`): `minBst >= 345`, `minDecentMovePower >= 60`
   - Tiers 9–12 (`Lorelei`–`Lance`): `minBst >= 365`, `minDecentMovePower >= 60`
   - Tier 13 (`Blue`): `minBst >= 410`, `minDecentMovePower >= 65`
-- **Container & CI Hardening**: Server logs startup roster validation (`Validated 13 single-player trainers`), accepts `TRAINER_ROSTER_PATH` env override for container invalid-roster startup verification in CI, enforces `CI_REQUIRE_LOOPBACK=1` so CI Socket.IO loopback integration tests fail instead of skipping, and runs both PvP and PvE (`sp:roster:get` -> `sp:prepare` -> `sp:start` -> turn resolution -> `/replay/:id`) inside `tools/smoke-test.mjs`.
-- **Campaign Persistence**: Recorded strictly client-side via `ProgressStore` (`LocalStorageProgressStore` key `"pokemon_sp_progress_v1"`) tracking beaten trainer IDs cleanly behind a swappable interface for future server accounts.
+- **Container & CI Hardening**: Server logs startup roster validation (`Validated 13 single-player trainers`), accepts `TRAINER_ROSTER_PATH` env override for container invalid-roster startup verification in CI, enforces `CI_REQUIRE_LOOPBACK=1` so CI Socket.IO loopback integration tests fail instead of skipping, and runs both PvP and PvE (`sp:roster_get` -> `sp:prepare` -> `sp:start` -> turn resolution -> `/replay/:id`) inside `tools/smoke-test.mjs`.
+- **Campaign Persistence**: Recorded strictly client-side via `ProgressStore` (`LocalStorageProgressStore` key `"pokemon_singleplayer_progress"`) tracking beaten trainer IDs cleanly behind a swappable interface for future server accounts.

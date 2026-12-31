@@ -451,6 +451,16 @@ A handheld, clamshell Pokédex-style web client built with **React**, **TypeScri
 
 ---
 
+## 🤖 Phase 4A: Single-Player & Gen 1 AI (`@pokemon/ai`, `@pokemon/ai-arena`)
+
+Challenge all 13 iconic Gen 1 Kanto bosses (8 Gym Leaders, 4 Elite Four members, and Champion Blue) directly from the Pokédex client through the same authoritative `BattleOrchestrator` used in PvP:
+
+* **Hexagonal Bot Seat (`BotParticipant`)**: Implements `BattleParticipantPort` cleanly using strictly sanitized `BattleAIView` payloads (verified by compile-time type derivation and runtime metamorphic fog-of-war fuzz tests).
+* **Deterministic Gen 1 Estimation**: Damage/accuracy/crit estimates come strictly from C++ `Gen1DamageCalculator::estimate` over N-API — zero duplicated mechanics in TypeScript.
+* **Offline Evaluation & JSONL Trajectories**: Measure baseline strength and validate progression curves with `npm run arena:smoke` or `tools/ai-arena`. See [`docs/AI.md`](docs/AI.md) and [`docs/AI_BENCHMARKS.md`](docs/AI_BENCHMARKS.md) for architecture details and full benchmark tables.
+
+---
+
 ## ⚖️ Legal Disclaimer & Credits
 
 ### Trademark & Copyright Notice
@@ -470,3 +480,7 @@ A handheld, clamshell Pokédex-style web client built with **React**, **TypeScri
 
 ## 📄 License
 The underlying source code of this software engine is released under the [MIT License](LICENSE). See [`LICENSE`](LICENSE) for full terms and conditions.
+
+## Landing page
+
+The site opens on a cover page at `/`; the game is at `/play`. See [docs/LANDING_PAGE.md](docs/LANDING_PAGE.md).
