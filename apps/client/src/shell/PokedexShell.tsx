@@ -4,6 +4,7 @@ import { BezelLeds } from "./BezelLeds.js";
 import { DPadControls } from "./DPadControls.js";
 import { MobileLogDrawer } from "./MobileLogDrawer.js";
 import { ScreenFrame } from "./ScreenFrame.js";
+import "./depth.css";
 import type { ControlButton } from "../navigation/useKeyboardControls.js";
 
 interface PokedexShellProps {
@@ -49,10 +50,10 @@ export const PokedexShell: React.FC<PokedexShellProps> = ({
   return (
     <div
       data-theme={state.ui.theme}
-      className="flex items-center justify-center w-screen h-screen overflow-hidden bg-slate-950 p-2 sm:p-4"
+      className="dex-stage flex items-center justify-center w-screen h-screen overflow-hidden bg-slate-950 p-2 sm:p-4"
     >
       {/* Outer Pokédex Clamshell Unit */}
-      <div className="relative flex flex-col md:flex-row w-full max-w-4xl h-[98dvh] max-h-[740px] bg-pokedex-red rounded-2xl border-4 border-slate-900 shadow-2xl chassis-bevel overflow-hidden">
+      <div className="dex-body relative flex flex-col md:flex-row w-full max-w-4xl h-[98dvh] max-h-[740px] bg-pokedex-red rounded-2xl border-4 border-slate-900 shadow-2xl chassis-bevel overflow-hidden">
         {/* ================= LEFT HALF (Main Device) ================= */}
         <div className="flex flex-col flex-1 min-h-0 h-full p-2 sm:p-2.5 overflow-hidden">
           {/* Top Bezel: Scanner Lens & Triad LEDs */}
@@ -90,7 +91,7 @@ export const PokedexShell: React.FC<PokedexShellProps> = ({
         </div>
 
         {/* ================= CENTER HINGE (Wide Viewports) ================= */}
-        <div className="hidden md:flex flex-col items-center justify-between w-6 h-full bg-pokedex-darkred border-x-2 border-slate-950 shadow-inner py-4 flex-shrink-0">
+        <div className="dex-hinge hidden md:flex flex-col items-center justify-between w-6 h-full bg-pokedex-darkred border-x-2 border-slate-950 shadow-inner py-4 flex-shrink-0">
           <div className="w-3 h-10 rounded-full bg-slate-900/60" />
           <div className="w-3 h-24 rounded-full bg-slate-900/40" />
           <div className="w-3 h-10 rounded-full bg-slate-900/60" />

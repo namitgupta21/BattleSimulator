@@ -48,7 +48,7 @@ export const ArenaView: React.FC<ArenaViewProps> = ({
     playerHpOverride !== undefined ? playerHpOverride : playerPokemon?.currentHp ?? 0;
 
   return (
-    <div className="relative flex flex-col justify-between w-full flex-1 p-1 sm:p-2 select-none overflow-hidden min-h-[110px] sm:min-h-[130px]">
+    <div className="dex-arena relative flex flex-col justify-between w-full flex-1 p-1 sm:p-2 select-none overflow-hidden min-h-[110px] sm:min-h-[130px]">
       {/* ================= OPPONENT ROW (TOP) ================= */}
       <div className="flex items-start justify-between w-full">
         {/* Opponent Status Box & Bench Reserve Strip */}
@@ -164,7 +164,7 @@ export const ArenaView: React.FC<ArenaViewProps> = ({
             )}
           </div>
           {/* Platform ellipse */}
-          <div className="w-20 h-4 sm:w-24 sm:h-5 -mt-3 sm:-mt-4 bg-slate-900/30 rounded-full blur-[1px]" />
+          <div className="dex-platform w-20 h-4 sm:w-24 sm:h-5 -mt-3 sm:-mt-4 rounded-full" />
         </div>
       </div>
 
@@ -190,7 +190,7 @@ export const ArenaView: React.FC<ArenaViewProps> = ({
             )}
           </div>
           {/* Platform ellipse */}
-          <div className="w-20 h-4 sm:w-24 sm:h-5 -mt-3 sm:-mt-4 bg-slate-900/30 rounded-full blur-[1px]" />
+          <div className="dex-platform w-20 h-4 sm:w-24 sm:h-5 -mt-3 sm:-mt-4 rounded-full" />
         </div>
 
         {/* Player Status Box & Player Bench Strip */}

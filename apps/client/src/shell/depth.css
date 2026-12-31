@@ -1,0 +1,136 @@
+/*
+ * Depth for the Pokédex: lighting, edges and shadows only, no layout changes.
+ * The [data-theme] prefix lets these rules win over Tailwind utilities.
+ */
+
+/* Table surface under the device */
+.dex-stage[data-theme] {
+  background: radial-gradient(ellipse at 50% 40%, #1e293b 0%, #020617 75%);
+}
+
+/* Casing: lit from the top left, with a visible side edge and a cast shadow */
+[data-theme] .dex-body {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.22), transparent 35%, rgba(0, 0, 0, 0.28));
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.35),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.35),
+    0 6px 0 #7f1d1d,
+    0 9px 0 #450a0a,
+    0 26px 45px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme] .dex-hinge {
+  background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.25) 45%, rgba(0, 0, 0, 0.45));
+}
+
+/* Screens sunk into the casing */
+[data-theme] .dex-bezel {
+  background-image: linear-gradient(160deg, #334155, #1e293b 30%, #0f172a);
+  box-shadow:
+    0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 rgba(255, 255, 255, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.12),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme] .dex-glass {
+  box-shadow:
+    inset 0 5px 10px rgba(0, 0, 0, 0.45),
+    inset 3px 0 6px rgba(0, 0, 0, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Faint reflection across the glass; never blocks clicks */
+[data-theme] .dex-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 28%, transparent 42%);
+}
+
+/* Raised buttons that travel down when pressed */
+[data-theme] .dex-round {
+  background-image: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.55), transparent 45%);
+  box-shadow:
+    inset 0 -3px 4px rgba(0, 0, 0, 0.3),
+    0 4px 0 #0f172a,
+    0 6px 8px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme] .dex-key {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 #0f172a,
+    0 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme] .dex-round:active,
+[data-theme] .dex-round[data-pressed="true"] {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    0 1px 0 #0f172a;
+}
+
+[data-theme] .dex-key:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.4),
+    0 1px 0 #0f172a;
+}
+
+[data-theme] .dex-dpad {
+  filter: drop-shadow(0 4px 0 #020617) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45));
+}
+
+/* Scanner lens and LEDs as domes */
+[data-theme] .dex-lens {
+  box-shadow:
+    inset 0 -3px 4px rgba(0, 0, 0, 0.3),
+    0 3px 0 #7f1d1d,
+    0 5px 8px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme] .dex-led {
+  background-image: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.7), transparent 50%);
+}
+
+/* Battle arena: a floor that recedes into the screen */
+[data-theme] .dex-arena {
+  isolation: isolate;
+}
+
+[data-theme] .dex-arena::before {
+  content: "";
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: 0;
+  height: 85%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.3;
+  background:
+    repeating-linear-gradient(90deg, var(--lcd-dim) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, var(--lcd-dim) 0 1px, transparent 1px 24px);
+  transform: perspective(260px) rotateX(58deg);
+  transform-origin: bottom center;
+  -webkit-mask-image: linear-gradient(transparent, #000 60%);
+  mask-image: linear-gradient(transparent, #000 60%);
+}
+
+/* Platforms with a rim and a soft shadow where the Pokémon stands */
+[data-theme] .dex-platform {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.45) 0 30%,
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(15, 23, 42, 0.25) 100%
+  );
+  box-shadow:
+    0 4px 0 rgba(15, 23, 42, 0.45),
+    0 7px 6px rgba(15, 23, 42, 0.35);
+  filter: none;
+}

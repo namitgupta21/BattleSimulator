@@ -40,7 +40,7 @@ export const DPadControls: React.FC<DPadControlsProps> = ({
               type="button"
               onClick={onToggleTheme}
               aria-label="Toggle LCD Theme"
-              className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 active:scale-95 transition-all text-[8px] sm:text-[10px]"
+              className="dex-key px-1.5 sm:px-2 py-0.5 sm:py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 active:scale-95 transition-all text-[8px] sm:text-[10px]"
             >
               LCD COLOR
             </button>
@@ -50,7 +50,7 @@ export const DPadControls: React.FC<DPadControlsProps> = ({
               type="button"
               onClick={onToggleScanlines}
               aria-label="Toggle CRT Scanlines"
-              className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 active:scale-95 transition-all text-[8px] sm:text-[10px]"
+              className="dex-key px-1.5 sm:px-2 py-0.5 sm:py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 active:scale-95 transition-all text-[8px] sm:text-[10px]"
             >
               SCANLINES
             </button>
@@ -63,7 +63,7 @@ export const DPadControls: React.FC<DPadControlsProps> = ({
             type="button"
             onClick={onToggleLog}
             aria-label="Toggle Battle Log Panel"
-            className="relative px-3 sm:px-3.5 py-1 sm:py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded shadow border border-amber-600 active:scale-95 transition-all text-[9px] sm:text-[10px] md:hidden"
+            className="dex-key relative px-3 sm:px-3.5 py-1 sm:py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded shadow border border-amber-600 active:scale-95 transition-all text-[9px] sm:text-[10px] md:hidden"
           >
             {isLogOpen ? "CLOSE LOG" : "LOG"}
             {unreadLogCount > 0 && !isLogOpen && (
@@ -81,7 +81,7 @@ export const DPadControls: React.FC<DPadControlsProps> = ({
         <div
           role="group"
           aria-label="Directional Pad"
-          className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center select-none"
+          className="dex-dpad relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center select-none"
         >
           {/* Background Cross Frame */}
           <div className="absolute w-8 sm:w-9 h-24 sm:h-28 bg-slate-900 rounded-md shadow-md border border-slate-950" />
@@ -145,7 +145,8 @@ export const DPadControls: React.FC<DPadControlsProps> = ({
               type="button"
               onClick={onBack}
               aria-label="Back or Cancel (B)"
-              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-slate-950 shadow-md font-bold text-white text-xs flex items-center justify-center transition-all ${
+              data-pressed={activeKey === "back"}
+              className={`dex-round w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-slate-950 shadow-md font-bold text-white text-xs flex items-center justify-center transition-all ${
                 activeKey === "back"
                   ? "bg-red-800 translate-y-0.5 shadow-inner"
                   : "bg-red-600 hover:bg-red-500 active:translate-y-0.5"
@@ -162,7 +163,8 @@ export const DPadControls: React.FC<DPadControlsProps> = ({
               type="button"
               onClick={onEnter}
               aria-label="Enter or Confirm (A)"
-              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-slate-950 shadow-md font-bold text-slate-950 text-xs flex items-center justify-center transition-all ${
+              data-pressed={activeKey === "enter"}
+              className={`dex-round w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-slate-950 shadow-md font-bold text-slate-950 text-xs flex items-center justify-center transition-all ${
                 activeKey === "enter"
                   ? "bg-emerald-600 text-white translate-y-0.5 shadow-inner"
                   : "bg-emerald-400 hover:bg-emerald-300 active:translate-y-0.5"
