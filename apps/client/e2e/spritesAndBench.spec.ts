@@ -5,7 +5,7 @@ test.describe("Sprites, Bench Strip & Hidden Information E2E", () => {
 
   test("Three-tier fallback cascade: GIF -> Static PNG -> LCD Badge", async ({ page }) => {
     // Stage 1: Normal load (or allow animated)
-    await page.goto("/");
+    await page.goto("/play");
     await expect(page.getByText("POKÉMON GEN 1")).toBeVisible();
 
     // Stage 2: Block animated GIF route to assert static fallback
@@ -54,7 +54,7 @@ test.describe("Sprites, Bench Strip & Hidden Information E2E", () => {
     });
 
     // 1. P1 creates 3v3 room
-    await p1.goto("/");
+    await p1.goto("/play");
     await p1.getByRole("button", { name: /MULTIPLAYER BATTLE/i }).click();
     await p1.getByRole("button", { name: "3", exact: true }).click();
     await p1.getByRole("button", { name: /START NEW ROOM/i }).click();
@@ -64,7 +64,7 @@ test.describe("Sprites, Bench Strip & Hidden Information E2E", () => {
     const roomCode = (await roomCodeEl.textContent())?.trim();
 
     // 2. P2 joins room
-    await p2.goto("/");
+    await p2.goto("/play");
     await p2.getByRole("button", { name: /MULTIPLAYER BATTLE/i }).click();
     await p2.getByRole("button", { name: /JOIN BY CODE/i }).click();
     await p2.locator("#join-code-input").fill(roomCode!);

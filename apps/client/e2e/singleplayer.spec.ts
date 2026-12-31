@@ -35,7 +35,7 @@ test.describe("Single-Player Pokédex Campaign E2E", () => {
       });
       const page = await context.newPage();
 
-      await page.goto("/?animSpeed=0");
+      await page.goto("/play?animSpeed=0");
       await expect(page.getByText("POKÉMON GEN 1")).toBeVisible();
 
       // Navigate down to SINGLE PLAYER and enter Trainer Select

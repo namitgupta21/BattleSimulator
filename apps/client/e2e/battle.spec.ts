@@ -12,7 +12,7 @@ test.describe("Pokédex Battle Simulator E2E", () => {
     const p2 = await context2.newPage();
 
     // 1. P1 opens Home and creates a 1v1 Room
-    await p1.goto("/");
+    await p1.goto("/play");
     await expect(p1.getByText("POKÉMON GEN 1")).toBeVisible();
     await p1.getByRole("button", { name: /MULTIPLAYER BATTLE/i }).click();
 
@@ -28,7 +28,7 @@ test.describe("Pokédex Battle Simulator E2E", () => {
     expect(roomCode).toBeTruthy();
 
     // 2. P2 opens Home, enters name "Blue", and joins room
-    await p2.goto("/");
+    await p2.goto("/play");
     const nameInput = p2.locator("#player-name-input");
     await nameInput.fill("Blue");
     await p2.getByRole("button", { name: /MULTIPLAYER BATTLE/i }).click();
@@ -110,7 +110,7 @@ test.describe("Pokédex Battle Simulator E2E", () => {
     });
     const page = await context.newPage();
 
-    await page.goto("/");
+    await page.goto("/play");
     await expect(page.getByText("POKÉMON GEN 1")).toBeVisible();
 
     // In mobile viewport, right-hand log screen is not in main DOM or hidden
@@ -150,7 +150,7 @@ test.describe("Pokédex Battle Simulator E2E", () => {
     const p2 = await context2.newPage();
 
     // P1 creates room
-    await p1.goto("/");
+    await p1.goto("/play");
     await p1.getByRole("button", { name: /MULTIPLAYER BATTLE/i }).click();
     await p1.getByRole("button", { name: "1", exact: true }).click();
     await p1.getByRole("button", { name: /START NEW ROOM/i }).click();
@@ -160,7 +160,7 @@ test.describe("Pokédex Battle Simulator E2E", () => {
     const roomCode = (await roomCodeEl.textContent())?.trim();
 
     // P2 joins
-    await p2.goto("/");
+    await p2.goto("/play");
     await p2.getByRole("button", { name: /MULTIPLAYER BATTLE/i }).click();
     await p2.getByRole("button", { name: /JOIN BY CODE/i }).click();
     await p2.locator("#join-code-input").fill(roomCode!);
