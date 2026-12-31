@@ -1,11 +1,24 @@
 import type {
+  BattleEventData,
   OpponentPublicPokemon,
   OpponentPublicState,
   PlayerPokemon,
+  PlayerSide,
   StatusEffect,
 } from "@pokemon/protocol";
 import type { AIDataCatalog } from "@pokemon/ai";
-import type { EnginePokemonMember, EngineTeamData } from "@pokemon/engine-binding";
+import type {
+  EngineBattleState,
+  EnginePokemonMember,
+  EngineTeamData,
+} from "@pokemon/engine-binding";
+
+// Events whose intValue1/intValue2 carry raw HP amounts.
+const HP_EVENT_TYPES = new Set(["DamageDealt", "StatusDamage", "PokemonHealed", "SwitchedIn"]);
+
+function toHpPercent(currentHp: number, maxHp: number): number {
+  return Math.max(0, Math.min(100, Math.ceil((currentHp / maxHp) * 100)));
+}
 
 export class BattleSanitizer {
   private static defaultCatalog: AIDataCatalog | null = null;
@@ -53,10 +66,7 @@ export class BattleSanitizer {
     revealedMoves: Set<string> | Map<string, Set<string>>,
     catalog: AIDataCatalog | null = BattleSanitizer.defaultCatalog
   ): OpponentPublicPokemon {
-    const hpPercent = Math.max(
-      0,
-      Math.min(100, Math.ceil((member.currentHp / member.maxHp) * 100))
-    );
+    const hpPercent = toHpPercent(member.currentHp, member.maxHp);
 
     let movesList: string[] = [];
     if (revealedMoves instanceof Map) {
@@ -78,6 +88,28 @@ export class BattleSanitizer {
       statStages: { ...member.statStages },
       revealedMoves: movesList,
     };
+  }
+
+  /**
+   * Returns the turn events as one player may see them: raw HP numbers about the
+   * opponent's Pokémon are replaced with the remaining HP percentage.
+   */
+  static toEventsForSide(
+    events: BattleEventData[],
+    side: PlayerSide,
+    state: EngineBattleState
+  ): BattleEventData[] {
+    return events.map((event) => {
+      if (event.side === side || !HP_EVENT_TYPES.has(event.type)) return event;
+
+      const { intValue1, intValue2, ...publicEvent } = event;
+      const team = event.side === "p1" ? state.p1Team : state.p2Team;
+      const member = team.pokemon.find((p) => p.name === event.pokemon);
+      // SwitchedIn carries current HP first; the other events carry it second.
+      const currentHp = event.type === "SwitchedIn" ? intValue1 : intValue2;
+      if (!member || currentHp === undefined) return publicEvent;
+      return { ...publicEvent, hpPercent: toHpPercent(currentHp, member.maxHp) };
+    });
   }
 
   /**

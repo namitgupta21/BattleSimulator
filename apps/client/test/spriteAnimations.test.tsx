@@ -163,7 +163,6 @@ describe("PokemonSprite Animation States & Reduced Motion", () => {
         config: { teamSize: 1, timerEnabled: true, turnDurationSeconds: 90 },
       });
       conn.trigger(ServerEvents.BATTLE_START, {
-        seed: 99,
         playerSide: "p1",
         activeIndex: 0,
         team: mockTeam,

@@ -744,7 +744,9 @@ export class BattleEventSequencer {
       );
 
       let nextPercent = basePercent;
-      if (!hasLaterOppDamageForSameMon && nextOpp && nextOpp.name.toLowerCase() === activeOpp.name.toLowerCase()) {
+      if (evt.hpPercent !== undefined) {
+        nextPercent = evt.hpPercent;
+      } else if (!hasLaterOppDamageForSameMon && nextOpp && nextOpp.name.toLowerCase() === activeOpp.name.toLowerCase()) {
         nextPercent = nextOpp.hpPercent;
       } else {
         const faintedLater = opts.events.some(

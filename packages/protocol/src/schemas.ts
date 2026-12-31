@@ -146,7 +146,6 @@ export const OpponentPublicStateSchema = z.object({
 });
 
 export const BattleStartPayloadSchema = z.object({
-  seed: z.number(),
   playerSide: z.enum(["p1", "p2"]).optional(),
   activeIndex: z.number().int().default(0),
   team: z.array(PlayerPokemonSchema),
@@ -175,6 +174,7 @@ export const BattleEventSchema = z.object({
   intValue1: z.number().optional(),
   intValue2: z.number().optional(),
   doubleValue: z.number().optional(),
+  hpPercent: z.number().min(0).max(100).optional(),
   status: z.string().optional(),
   stat: z.string().optional(),
   message: z.string().optional(),

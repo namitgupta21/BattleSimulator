@@ -151,7 +151,7 @@ export class Room {
     if (removed) {
       if (!this.p1 && !this.p2) {
         this._state = "Abandoned";
-      } else {
+      } else if (this._state !== "Finished") {
         this._state = "WaitingForPlayers";
         if (this.p1 && !this.p1.isBot) this.p1.isReady = false;
         if (this.p2 && !this.p2.isBot) this.p2.isReady = false;

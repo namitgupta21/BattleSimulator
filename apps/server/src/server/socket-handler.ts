@@ -31,7 +31,7 @@ import type { RoomStore } from "../store/room-store.js";
 import type { BattleLogStore } from "../store/battle-log-store.js";
 import { Room } from "../room/room.js";
 import { SocketParticipant, type BattleParticipantPort } from "../room/participant.js";
-import { BattleOrchestrator } from "../battle/orchestrator.js";
+import { BattleOrchestrator, randomSeed } from "../battle/orchestrator.js";
 import { BattleSanitizer } from "../battle/fog-of-war.js";
 import { BotParticipant } from "../ai/bot-participant.js";
 
@@ -447,7 +447,8 @@ export class SocketHandler {
       });
 
       this.broadcastRoomState(room);
-      this.startPveBattleForRoom(room, preview.seed, preview.p1Team, p2Team, trainer);
+      // Not preview.seed: the player's own team is derived from it.
+      this.startPveBattleForRoom(room, randomSeed(), preview.p1Team, p2Team, trainer);
     });
 
     socket.on(ClientEvents.ROOM_CREATE, (rawPayload: unknown) => {
@@ -638,7 +639,8 @@ export class SocketHandler {
       room.removePlayer(socket.id);
 
       const orchestrator = this.orchestrators.get(room.id);
-      if (room.kind === "pve" && leavingPlayer && orchestrator && !orchestrator.isBattleFinished()) {
+      // Leaving mid-battle forfeits, in PvP as well as PvE.
+      if (leavingPlayer && orchestrator && !orchestrator.isBattleFinished()) {
         orchestrator.forfeitBattle(leavingPlayer.side, "forfeit");
       }
 

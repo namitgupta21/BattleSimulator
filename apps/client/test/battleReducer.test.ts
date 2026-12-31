@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { battleReducer, initialBattleViewState } from "../src/state/battleReducer.js";
+import { battleReducer, formatEventText, initialBattleViewState } from "../src/state/battleReducer.js";
 import type { BattleViewState, TurnPromptPayload } from "../src/state/types.js";
 import type {
   PlayerPokemon,
@@ -69,14 +69,12 @@ describe("battleReducer", () => {
     state = battleReducer(state, {
       type: "BATTLE_START",
       payload: {
-        seed: 42,
         team: [mockPokemon],
         opponentPublic: mockOpponent,
       },
     });
 
     expect(state.screen).toBe("battle");
-    expect(state.battle.seed).toBe(42);
     expect(state.battle.myTeam).toHaveLength(1);
     expect(state.battle.activePokemonIndex).toBe(0);
     expect(state.battle.logEntries).toHaveLength(1);
@@ -145,7 +143,7 @@ describe("battleReducer", () => {
           { type: "TurnStarted", side: "p1" },
           { type: "MoveUsed", side: "p1", pokemon: "Pikachu", move: "thunderbolt" },
           { type: "CriticalHit", side: "p1" },
-          { type: "Effectiveness", side: "p2", intValue1: 200 },
+          { type: "Effectiveness", side: "p2", intValue1: 0, doubleValue: 2 },
           { type: "DamageDealt", side: "p2", intValue1: 80 },
           { type: "StatusApplied", side: "p2", pokemon: "Squirtle", status: "PAR" },
           { type: "StatStageChanged", side: "p1", pokemon: "Pikachu", stat: "speed", intValue1: 1 },
@@ -162,6 +160,22 @@ describe("battleReducer", () => {
     expect(state.battle.logEntries.some((l) => l.text.includes("super effective"))).toBe(true);
     expect(state.battle.logEntries.some((l) => l.text.includes("afflicted with PAR"))).toBe(true);
     expect(state.battle.logEntries.some((l) => l.text.includes("speed rose"))).toBe(true);
+  });
+
+  it("describes effectiveness, misses and hidden opponent damage from engine-shaped events", () => {
+    const effect = (doubleValue: number) =>
+      formatEventText({ type: "Effectiveness", side: "p2", intValue1: 0, doubleValue }, "p1");
+    expect(effect(4)).toBe("It's super effective!");
+    expect(effect(0.5)).toBe("It's not very effective...");
+    expect(effect(0)).toBe("It had no effect!");
+
+    // MoveMissed carries the target's side and name
+    expect(formatEventText({ type: "MoveMissed", side: "p2", pokemon: "Squirtle" }, "p1")).toBe(
+      "Foe's Squirtle avoided the attack!"
+    );
+    expect(formatEventText({ type: "DamageDealt", side: "p2", hpPercent: 62 }, "p1")).toBe(
+      "Foe took damage! (62% HP left)"
+    );
   });
 
   it("updates activePokemonIndex on SwitchedIn event for own side", () => {

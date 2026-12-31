@@ -56,7 +56,6 @@ const ScreenRouterInner: React.FC = () => {
     <BattleLogPanel
       logs={state.battle.logEntries}
       opponentPublic={state.battle.opponentPublic}
-      seed={state.battle.seed}
     />
   );
 

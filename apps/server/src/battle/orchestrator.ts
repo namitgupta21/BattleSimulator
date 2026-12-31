@@ -45,7 +45,6 @@ export interface TurnResultData {
 }
 
 export interface BattleStartData {
-  seed: number;
   playerSide?: PlayerSide;
   activeIndex: number;
   team: any[];
@@ -56,6 +55,11 @@ export interface BattleEndData {
   winner: "p1" | "p2" | "draw";
   reason: BattleEndReason;
   replayLogId: string;
+}
+
+// Unpredictable seed. Never sent to clients while a battle is running.
+export function randomSeed(): number {
+  return crypto.randomInt(1, 2 ** 31);
 }
 
 export interface BattleOrchestratorCallbacks {
@@ -105,14 +109,21 @@ export class BattleOrchestrator {
   ) {
     this.battleId = crypto.randomUUID();
     this.roomId = room.id;
-    this.seed = injectedSeed ?? Math.floor(Math.random() * 1000000000);
+    this.seed = injectedSeed ?? randomSeed();
     this.pveInactivityTimeoutMs = options?.pveInactivityTimeoutMs ?? 30 * 60 * 1000;
 
-    // Generate balanced teams deterministically from seed or use prebuilt custom PvE teams
+    // Use prebuilt custom PvE teams, or generate balanced ones. Team and battle seeds are
+    // independent so a player cannot recover the others by searching from their own team.
+    // (An injected seed derives all three, for reproducible tests.)
     this.p1Team =
-      options?.p1Team ?? this.adapter.generateTeam(this.seed, this.room.config.teamSize);
+      options?.p1Team ??
+      this.adapter.generateTeam(injectedSeed ?? randomSeed(), this.room.config.teamSize);
     this.p2Team =
-      options?.p2Team ?? this.adapter.generateTeam(this.seed + 1, this.room.config.teamSize);
+      options?.p2Team ??
+      this.adapter.generateTeam(
+        injectedSeed !== undefined ? injectedSeed + 1 : randomSeed(),
+        this.room.config.teamSize
+      );
 
     // Create pure engine session with disabled engine timer (enforced by adapter)
     this.session = this.adapter.createBattle(this.seed, this.p1Team, this.p2Team);
@@ -222,6 +233,7 @@ export class BattleOrchestrator {
       delete this.pendingActions[side];
       if (!this.room.getPlayer(side)?.isBot) {
         this.resetInactivityTimer();
+        this.resumeTurnTimer();
       }
       return true;
     }
@@ -373,7 +385,6 @@ export class BattleOrchestrator {
     );
 
     this.callbacks.onBattleStart(side, {
-      seed: this.seed,
       playerSide: side,
       activeIndex: ownTeamData.activeIndex ?? 0,
       team: yourTeam,
@@ -526,7 +537,7 @@ export class BattleOrchestrator {
         turnNumber: state.turnNumber,
         playerSide: side,
         activeIndex: ownTeamData.activeIndex ?? 0,
-        events,
+        events: BattleSanitizer.toEventsForSide(events, side, state),
         yourTeam,
         opponentPublic,
       });
@@ -596,6 +607,14 @@ export class BattleOrchestrator {
       this.turnTimerHandle.cancel();
       this.turnTimerHandle = undefined;
     }
+  }
+
+  // Restarts a move timer that was paused by a PvE submission, keeping the original deadline.
+  private resumeTurnTimer(): void {
+    if (this.turnTimerHandle || this.turnDeadline <= 0) return;
+    this.turnTimerHandle = this.clock.setTimeout(() => {
+      this.onTurnTimeout();
+    }, Math.max(0, this.turnDeadline - this.clock.now()));
   }
 
   private resetInactivityTimer(): void {

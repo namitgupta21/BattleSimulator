@@ -5,13 +5,11 @@ import type { LogEntry } from "../state/types.js";
 interface BattleLogPanelProps {
   logs: LogEntry[];
   opponentPublic?: OpponentPublicState | null;
-  seed?: number | null;
 }
 
 export const BattleLogPanel: React.FC<BattleLogPanelProps> = ({
   logs,
   opponentPublic,
-  seed,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -33,7 +31,6 @@ export const BattleLogPanel: React.FC<BattleLogPanelProps> = ({
       <div className="p-2 mb-2 rounded bg-slate-900/40 border border-slate-900/60 text-slate-900">
         <div className="flex items-center justify-between pb-1 border-b border-slate-800/30">
           <span className="font-bold">OPPONENT INTEL</span>
-          {seed !== null && <span className="opacity-70">Seed: {seed}</span>}
         </div>
 
         {oppActive ? (

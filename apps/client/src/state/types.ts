@@ -49,7 +49,6 @@ export interface BattleViewState {
   };
 
   battle: {
-    seed: number | null;
     turnNumber: number;
     phase: BattlePhase;
     myTeam: PlayerPokemon[];
@@ -104,7 +103,7 @@ export type BattleAction =
   | { type: "SP_REROLL_PENDING"; pending: boolean }
   | { type: "SP_CLEAR_PREVIEW" }
   | { type: "ROOM_STATE"; payload: RoomStatePayload }
-  | { type: "BATTLE_START"; payload: { seed: number; playerSide?: "p1" | "p2"; activeIndex?: number; team: PlayerPokemon[]; opponentPublic: OpponentPublicState } }
+  | { type: "BATTLE_START"; payload: { playerSide?: "p1" | "p2"; activeIndex?: number; team: PlayerPokemon[]; opponentPublic: OpponentPublicState } }
   | { type: "TURN_PROMPT"; payload: TurnPromptPayload }
   | { type: "TURN_RESULT"; payload: { turnNumber: number; playerSide?: "p1" | "p2"; activeIndex?: number; events: BattleEventData[]; yourTeam: PlayerPokemon[]; opponentPublic: OpponentPublicState } }
   | { type: "BATTLE_END"; payload: { winner: "p1" | "p2" | "draw"; reason: string; replayLogId: string } }

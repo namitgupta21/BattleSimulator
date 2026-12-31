@@ -86,7 +86,6 @@ export const initialBattleViewState: BattleViewState = {
   },
 
   battle: {
-    seed: null,
     turnNumber: 0,
     phase: "ActionSelection",
     myTeam: [],
@@ -140,7 +139,11 @@ export function formatEventText(event: BattleEventData, mySide: "p1" | "p2" | nu
     case "MoveUsed":
       return `${actor} sent out move: ${event.pokemon} used ${event.move}!`;
     case "DamageDealt":
-      return `${actor} took ${event.intValue1 ?? 0} damage!`;
+      // The opponent's raw damage is withheld; only their remaining HP % is sent.
+      if (event.intValue1 !== undefined) return `${actor} took ${event.intValue1} damage!`;
+      return event.hpPercent !== undefined
+        ? `${actor} took damage! (${event.hpPercent}% HP left)`
+        : `${actor} took damage!`;
     case "CriticalHit":
       return `A critical hit!`;
     case "Fainted":
@@ -152,13 +155,16 @@ export function formatEventText(event: BattleEventData, mySide: "p1" | "p2" | nu
     case "StatStageChanged":
       return `${sideLabel} ${event.pokemon ?? "Pokémon"}'s ${event.stat ?? "stat"} ${(event.intValue1 ?? 0) > 0 ? "rose" : "fell"}!`;
     case "MoveMissed":
-      return `${sideLabel} ${event.pokemon ?? "Pokémon"}'s attack missed!`;
+      // side/pokemon on this event are the target of the move, not its user.
+      return `${sideLabel} ${event.pokemon ?? "Pokémon"} avoided the attack!`;
     case "Effectiveness":
-      return (event.intValue1 ?? 0) > 100
+      // The multiplier arrives in doubleValue (2 = super effective, 0 = immune).
+      if (event.doubleValue === 0) return "It had no effect!";
+      return (event.doubleValue ?? 1) > 1
         ? "It's super effective!"
-        : (event.intValue1 ?? 0) < 100
+        : (event.doubleValue ?? 1) < 1
         ? "It's not very effective..."
-        : "Effectiveness triggered";
+        : "";
     case "StatusDamage":
       return `${sideLabel} ${event.pokemon ?? "Pokémon"} was hurt by ${event.status || "status"}!`;
     case "StatusBlockedAction":
@@ -358,7 +364,7 @@ export function battleReducer(state: BattleViewState, action: BattleAction): Bat
       const startLog: LogEntry = {
         id: `start-${Date.now()}`,
         turnNumber: 0,
-        text: `Battle started! (Seed: ${action.payload.seed})`,
+        text: "Battle started!",
       };
 
       return {
@@ -371,7 +377,6 @@ export function battleReducer(state: BattleViewState, action: BattleAction): Bat
         },
         battle: {
           ...state.battle,
-          seed: action.payload.seed,
           myTeam: action.payload.team,
           activePokemonIndex: action.payload.activeIndex ?? 0,
           opponentPublic: startOppPublic,
@@ -430,7 +435,9 @@ export function battleReducer(state: BattleViewState, action: BattleAction): Bat
           phase: action.payload.phase,
           turnPrompt: action.payload,
           isSubmitting: false,
-          waitingForOpponent: !isForcedSwitch && action.payload.legalActions.length === 0,
+          // Waiting starts only once this turn's messages have been read.
+          waitingForOpponent:
+            !isForcedSwitch && !hasPendingDialogue && action.payload.legalActions.length === 0,
           activeTab: isForcedSwitch ? "switch" : state.battle.activeTab,
           currentDialogue: isForcedSwitch && !hasPendingDialogue ? null : nextDialogue,
         },
@@ -651,12 +658,20 @@ export function battleReducer(state: BattleViewState, action: BattleAction): Bat
           },
         };
       }
+      const prompt = state.battle.turnPrompt;
+      const mustSwitch =
+        prompt?.phase.startsWith("ForcedSwitch") &&
+        ((state.room.playerSide === "p1" && prompt.phase !== "ForcedSwitchP2") ||
+          (state.room.playerSide === "p2" && prompt.phase !== "ForcedSwitchP1"));
+      const isWaiting = !mustSwitch && prompt?.legalActions.length === 0;
+
       return {
         ...state,
         battle: {
           ...state.battle,
           eventQueue: [],
-          currentDialogue: null,
+          currentDialogue: isWaiting ? "Waiting for opponent..." : null,
+          waitingForOpponent: isWaiting,
         },
       };
     }

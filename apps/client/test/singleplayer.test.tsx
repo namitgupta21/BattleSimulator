@@ -234,7 +234,6 @@ describe("ProgressStore & Single-Player Pokédex Screens", () => {
         trainer: sampleRoster[0],
       });
       conn.trigger(ServerEvents.BATTLE_START, {
-        seed: 77,
         playerSide: "p1",
         activeIndex: 0,
         team: sampleTeam,

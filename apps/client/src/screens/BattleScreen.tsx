@@ -43,11 +43,10 @@ export const BattleScreen: React.FC = () => {
     playerActiveIndex: state.battle.activePokemonIndex,
     opponentPublic: state.battle.opponentPublic,
   });
-  const pendingTargetRef = useRef<{
-    playerTeam: PlayerPokemon[];
-    playerActiveIndex: number;
-    opponentPublic: OpponentPublicState | null;
-  } | null>(null);
+  // Turns that arrived while an earlier one was still being read, played in order.
+  const turnQueueRef = useRef<Array<() => void>>([]);
+  const turnPlayingRef = useRef(false);
+  const queuedTurnSeqRef = useRef<number>(0);
 
   // Keep latest state snapshot in a ref so playback trigger effects only depend on seq counters
   const latestBattleRef = useRef({
@@ -74,6 +73,9 @@ export const BattleScreen: React.FC = () => {
     seq?.revive();
     return () => {
       seq?.destroy();
+      turnQueueRef.current = [];
+      turnPlayingRef.current = false;
+      queuedTurnSeqRef.current = lastTurnResultSeqRef.current;
     };
   }, []);
 
@@ -90,7 +92,8 @@ export const BattleScreen: React.FC = () => {
       playerActiveIndex: latest.activePokemonIndex,
       opponentPublic: latest.opponentPublic,
     };
-    pendingTargetRef.current = null;
+    turnQueueRef.current = [];
+    turnPlayingRef.current = false;
 
     const seq = sequencerRef.current;
     seq?.revive();
@@ -114,49 +117,54 @@ export const BattleScreen: React.FC = () => {
     };
   }, [state.battle.battleStartSeq, dispatch]);
 
-  // Trigger turn result playback when new events arrive (auto-cancelling any mid-flight prior turn)
+  // Play each turn result in order. A new one waits for the current one to be read,
+  // so a quick replacement by the opponent cannot cut off the messages before it.
   useEffect(() => {
     const seqNum = state.battle.turnResultSeq;
-    if (seqNum <= 0 || seqNum === lastTurnResultSeqRef.current) {
+    if (seqNum <= 0 || seqNum === queuedTurnSeqRef.current) {
       return;
     }
+    queuedTurnSeqRef.current = seqNum;
 
     const latest = latestBattleRef.current;
-    // If previous turn was interrupted mid-playback, start from its committed target state
-    const prev = pendingTargetRef.current ?? prevSettledRef.current;
-    const nextTarget = {
+    const target = {
       playerTeam: latest.myTeam,
       playerActiveIndex: latest.activePokemonIndex,
       opponentPublic: latest.opponentPublic,
     };
-    pendingTargetRef.current = nextTarget;
+    const events = latest.lastTurnEvents;
+    const mySide = latest.playerSide;
+    const reducedMotion = latest.prefersReducedMotion;
 
-    const seq = sequencerRef.current;
-    seq?.revive();
-    seq?.playTurnResult({
-      prevPlayerTeam: prev.playerTeam,
-      prevPlayerActiveIndex: prev.playerActiveIndex,
-      prevOpponentPublic: prev.opponentPublic,
-      nextPlayerTeam: nextTarget.playerTeam,
-      nextPlayerActiveIndex: nextTarget.playerActiveIndex,
-      nextOpponentPublic: nextTarget.opponentPublic,
-      events: latest.lastTurnEvents,
-      mySide: latest.playerSide,
-      prefersReducedMotion: latest.prefersReducedMotion,
-      autoAdvance: false,
-      onComplete: () => {
-        lastTurnResultSeqRef.current = seqNum;
-        prevSettledRef.current = nextTarget;
-        pendingTargetRef.current = null;
-        dispatch({ type: "SKIP_EVENTS" });
-      },
-    });
-
-    return () => {
-      if (lastTurnResultSeqRef.current !== seqNum) {
-        seq?.cancel();
-      }
+    const play = () => {
+      turnPlayingRef.current = true;
+      const prev = prevSettledRef.current;
+      const seq = sequencerRef.current;
+      seq?.revive();
+      seq?.playTurnResult({
+        prevPlayerTeam: prev.playerTeam,
+        prevPlayerActiveIndex: prev.playerActiveIndex,
+        prevOpponentPublic: prev.opponentPublic,
+        nextPlayerTeam: target.playerTeam,
+        nextPlayerActiveIndex: target.playerActiveIndex,
+        nextOpponentPublic: target.opponentPublic,
+        events,
+        mySide,
+        prefersReducedMotion: reducedMotion,
+        autoAdvance: false,
+        onComplete: () => {
+          lastTurnResultSeqRef.current = seqNum;
+          prevSettledRef.current = target;
+          turnPlayingRef.current = false;
+          const next = turnQueueRef.current.shift();
+          if (next) next();
+          else dispatch({ type: "SKIP_EVENTS" });
+        },
+      });
     };
+
+    if (turnPlayingRef.current) turnQueueRef.current.push(play);
+    else play();
   }, [state.battle.turnResultSeq, dispatch]);
 
   // Hold previous settled HPs on the initial TURN_RESULT render pass before useEffect starts
@@ -230,10 +238,10 @@ export const BattleScreen: React.FC = () => {
 
   // Preload local team battle sprites & icons on battle start
   useEffect(() => {
-    if (state.battle.seed && state.battle.myTeam.length > 0) {
+    if (state.battle.myTeam.length > 0) {
       preloadPokemonSprites(state.battle.myTeam, { includeBack: true });
     }
-  }, [state.battle.seed, state.battle.myTeam]);
+  }, [state.battle.myTeam]);
 
   // Preload opponent combatant ONLY when revealed by the server (preserving hidden information)
   useEffect(() => {
@@ -299,8 +307,10 @@ export const BattleScreen: React.FC = () => {
 
   const handleSkipPlayback = () => {
     if (state.battle.waitingForOpponent) return;
+    // Skipping ends the turn on screen; a turn waiting behind it still plays.
+    const hasQueuedTurn = turnQueueRef.current.length > 0;
     sequencerRef.current?.skip();
-    dispatch({ type: "SKIP_EVENTS" });
+    if (!hasQueuedTurn) dispatch({ type: "SKIP_EVENTS" });
   };
 
   const handleAdvanceDialogue = () => {

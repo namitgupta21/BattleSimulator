@@ -263,7 +263,6 @@ describe("BattleScreen Enter & Move/Switch Integration", () => {
         config: { teamSize: 3, timerEnabled: false, turnDurationSeconds: 90 },
       });
       conn.trigger(ServerEvents.BATTLE_START, {
-        seed: 42,
         playerSide: "p1",
         activeIndex: 0,
         team: mockTeam,
@@ -365,7 +364,6 @@ describe("BattleScreen Enter & Move/Switch Integration", () => {
         config: { teamSize: 3, timerEnabled: false, turnDurationSeconds: 90 },
       });
       conn.trigger(ServerEvents.BATTLE_START, {
-        seed: 7,
         playerSide: "p1",
         activeIndex: 0,
         team: mockTeam,

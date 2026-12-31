@@ -121,6 +121,8 @@ export interface BattleEventData {
   intValue1?: number;
   intValue2?: number;
   doubleValue?: number;
+  /** Remaining HP %, sent instead of raw HP values for the opponent's Pokémon. */
+  hpPercent?: number;
   status?: string;
   stat?: string;
   message?: string;

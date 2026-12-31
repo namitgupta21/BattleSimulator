@@ -111,7 +111,6 @@ socket.on("battle:start", (data) => {
   console.log("\n============================================================");
   console.log("                  BATTLE HAS COMMENCED!                     ");
   console.log("============================================================");
-  console.log(`Seed: ${data.seed}\n`);
 
   console.log("[YOUR ROSTER]:");
   data.team.forEach((p, idx) => {
@@ -226,7 +225,9 @@ socket.on("turn:result", (result) => {
     if (evt.type === "MoveUsed") {
       console.log(`* ${sideLabel} ${evt.pokemon} used ${evt.move}!`);
     } else if (evt.type === "DamageDealt") {
-      console.log(`  -> ${sideLabel} took ${evt.intValue1} damage!`);
+      const amount =
+        evt.intValue1 !== undefined ? `${evt.intValue1} damage` : `damage (${evt.hpPercent}% HP left)`;
+      console.log(`  -> ${sideLabel} took ${amount}!`);
     } else if (evt.type === "CriticalHit") {
       console.log(`  -> Critical hit!`);
     } else if (evt.type === "Fainted") {
