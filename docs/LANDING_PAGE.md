@@ -48,20 +48,14 @@ single-player tests can fail because the bot delay is on. Use other ports (Git B
 cd apps/client && E2E_SERVER_PORT=3100 E2E_CLIENT_PORT=5273 npx playwright test
 ```
 
-## Deferred deployment changes
+## Deployment changes
 
-Not applied yet. Each needs the owner's approval first.
+Each needs the owner's approval first.
 
-### 1. `Caddyfile`: do not cache `/play` (recommended)
+### 1. `Caddyfile`: do not cache `/play` (applied)
 
-Only `/` and `/index.html` are marked `no-cache`, so a browser may keep an old `/play` page after
-a deploy and show a blank or outdated screen until refreshed. Change:
-
-```caddyfile
-@html path / /index.html
-```
-
-to:
+`/play` is marked `no-cache` along with `/` and `/index.html`, so a browser does not keep an old
+game page after a deploy:
 
 ```caddyfile
 @html path / /index.html /play
@@ -69,7 +63,7 @@ to:
 
 The Caddyfile is built into the web image, so deploying it needs only a new web image.
 
-### 2. `Dockerfile.web`: read the game data directly (optional)
+### 2. `Dockerfile.web`: read the game data directly (optional, not applied)
 
 This would remove the generated copy. In the client build stage, add before the build step:
 
